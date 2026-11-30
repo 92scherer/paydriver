@@ -1,0 +1,26 @@
+{
+  "name": "PayDriver | O amigo do motorista",
+  "short_name": "PayDriver",
+  "description": "Controle financeiro na nuvem para motoristas de aplicativo (Uber, 99 e particular).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#00E65B",
+  "categories": ["finance", "business", "productivity"],
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
