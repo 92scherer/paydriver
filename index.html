@@ -78,15 +78,15 @@
 <body class="bg-white text-slate-900 min-h-screen flex flex-col justify-between antialiased">
 
   <!-- =====================================================================
-       TELA 0: SPLASH SCREEN (2 SEGUNDOS) - LOGO QUASE LARGURA DA JANELA
+       TELA 0: SPLASH SCREEN (2 SEGUNDOS) - LOGO AMPLIADA SEM BORDAS VAZIAS
        ===================================================================== -->
   <div id="splashScreen" class="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center px-3 text-center transition-opacity duration-300">
     <div class="w-full max-w-2xl flex flex-col items-center">
-      <div class="mb-5 flex items-center justify-center w-full">
+      <div class="mb-2 flex items-center justify-center w-full h-44 sm:h-52 overflow-hidden">
         <img
           src="logo.png"
           alt="PayDriver Logo"
-          class="w-[94vw] max-w-[600px] h-auto max-h-[42vh] object-contain mx-auto"
+          class="w-[95vw] max-w-[600px] h-full object-contain scale-[1.75] mx-auto"
           onerror="this.style.display='none'; document.getElementById('splashLogoFallback').classList.remove('hidden');"
         />
         <div id="splashLogoFallback" class="hidden flex flex-col items-center">
@@ -116,16 +116,18 @@
   <!-- =====================================================================
        TELA 1: LOGIN E PRIMEIRO CADASTRO (PLACA + SENHA 4 DÍGITOS)
        ===================================================================== -->
-  <div id="authScreen" class="hidden w-full max-w-xl mx-auto px-3 sm:px-5 py-4 min-h-screen flex-col justify-between">
+  <div id="authScreen" class="hidden w-full max-w-xl mx-auto px-3 sm:px-5 pt-2 pb-5 min-h-screen flex-col justify-between">
     <div>
-      <header class="flex flex-col items-center justify-center text-center mt-1 mb-4">
-        <img
-          id="authLogoTrigger"
-          src="logo.png"
-          alt="PayDriver Logo"
-          class="w-[94vw] max-w-[560px] h-auto max-h-[36vh] object-contain mx-auto cursor-pointer select-none"
-          onerror="this.style.display='none'; document.getElementById('authLogoFallback').classList.remove('hidden');"
-        />
+      <header class="flex flex-col items-center justify-center text-center mb-3">
+        <div class="w-full h-36 sm:h-44 flex items-center justify-center overflow-hidden">
+          <img
+            id="authLogoTrigger"
+            src="logo.png"
+            alt="PayDriver Logo"
+            class="w-[95vw] max-w-[560px] h-full object-contain scale-[1.75] mx-auto cursor-pointer select-none"
+            onerror="this.style.display='none'; document.getElementById('authLogoFallback').classList.remove('hidden');"
+          />
+        </div>
         <div id="authLogoFallback" class="hidden flex items-center gap-4 px-7 py-5 rounded-3xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
           <div class="w-16 h-16 rounded-2xl bg-[#FF6B00] flex items-center justify-center text-white">
             <i data-lucide="car-front" class="w-9 h-9 stroke-[2.5]"></i>
@@ -139,7 +141,7 @@
             </span>
           </div>
         </div>
-        <p class="text-xs font-semibold text-slate-500 mt-1.5">
+        <p class="text-xs font-semibold text-slate-500 -mt-1">
           PayDriver, o amigo do motorista
         </p>
       </header>
@@ -345,16 +347,18 @@
   <!-- =====================================================================
        TELA 2: ATIVAÇÃO PIX (R$ 19,90) E RENOVAÇÃO MENSAL (R$ 9,90)
        ===================================================================== -->
-  <div id="pixScreen" class="hidden w-full max-w-xl mx-auto px-3 sm:px-5 py-4 min-h-screen flex-col justify-between">
+  <div id="pixScreen" class="hidden w-full max-w-xl mx-auto px-3 sm:px-5 pt-2 pb-5 min-h-screen flex-col justify-between">
     <div>
-      <header class="flex flex-col items-center text-center mb-4">
-        <img
-          src="logo.png"
-          alt="PayDriver Logo"
-          class="w-[92vw] max-w-[520px] h-auto max-h-[32vh] object-contain mx-auto mb-2"
-          onerror="this.style.display='none'"
-        />
-        <span id="pixBadgeType" class="px-3 py-1 rounded-full bg-[#FFF3E8] border border-[#FF6B00] text-[11px] font-extrabold text-slate-900 uppercase tracking-wider">
+      <header class="flex flex-col items-center text-center mb-3">
+        <div class="w-full h-32 sm:h-40 flex items-center justify-center overflow-hidden">
+          <img
+            src="logo.png"
+            alt="PayDriver Logo"
+            class="w-[94vw] max-w-[520px] h-full object-contain scale-[1.7] mx-auto"
+            onerror="this.style.display='none'"
+          />
+        </div>
+        <span id="pixBadgeType" class="px-3 py-1 rounded-full bg-[#FFF3E8] border border-[#FF6B00] text-[11px] font-extrabold text-slate-900 uppercase tracking-wider mt-1">
           Ativação de Conta
         </span>
       </header>
@@ -437,10 +441,10 @@
        TELA 3: APLICATIVO PRINCIPAL (DASHBOARD FINANCEIRO PAYDRIVER)
        ===================================================================== -->
   <div id="appScreen" class="hidden flex-col justify-between min-h-screen pb-28 bg-white">
-    <main class="w-full max-w-2xl mx-auto px-3 sm:px-6 pt-4 pb-6 flex-1">
+    <main class="w-full max-w-2xl mx-auto px-3 sm:px-6 pt-2 pb-6 flex-1">
 
-      <!-- BARRA SUPERIOR: PLACA / STATUS NUVEM / DIAS RESTANTES / SAIR -->
-      <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+      <!-- BARRA SUPERIOR BEM PRÓXIMA DO TOPO -->
+      <div class="flex items-center justify-between gap-2 mb-1 flex-wrap">
         <div class="flex items-center gap-1.5">
           <span id="plateBadge" class="px-3 py-1.5 rounded-full bg-slate-900 text-white text-xs font-black tracking-wider uppercase">
             ABC-1D23
@@ -472,12 +476,12 @@
         </div>
       </div>
 
-      <!-- LOGO CENTRALIZADO (UM POUCO MENOR QUE A MEDIDA DA JANELA) -->
-      <header class="flex flex-col items-center justify-center text-center mb-4">
+      <!-- LOGO BEM GRANDE E COLADA NO INÍCIO DA JANELA -->
+      <header class="w-full h-36 sm:h-44 flex items-center justify-center overflow-hidden -mt-2 mb-2">
         <img
           src="logo.png"
           alt="PayDriver Logo"
-          class="w-[94vw] max-w-[600px] h-auto max-h-[38vh] object-contain mx-auto"
+          class="w-[95vw] max-w-[620px] h-full object-contain scale-[1.85] mx-auto"
           onerror="this.style.display='none'; document.getElementById('appLogoFallback').classList.remove('hidden');"
         />
 
@@ -499,7 +503,7 @@
       </header>
 
       <!-- FILTROS DE PERÍODO -->
-      <section aria-label="Filtro de Período" class="mb-5">
+      <section aria-label="Filtro de Período" class="mb-4">
         <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
           <button type="button" onclick="setPeriodFilter('daily')" id="filter-daily" class="filter-btn py-2 px-2 rounded-xl text-xs font-extrabold transition-all bg-[#FF6B00] text-white shadow-sm">
             Diário
