@@ -78,15 +78,15 @@
 <body class="bg-white text-slate-900 min-h-screen flex flex-col justify-between antialiased">
 
   <!-- =====================================================================
-       TELA 0: SPLASH SCREEN (2 SEGUNDOS) - LOGO GRANDE
+       TELA 0: SPLASH SCREEN (2 SEGUNDOS) - LOGO QUASE LARGURA DA JANELA
        ===================================================================== -->
-  <div id="splashScreen" class="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center px-4 text-center transition-opacity duration-300">
-    <div class="max-w-md w-full flex flex-col items-center">
+  <div id="splashScreen" class="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center px-3 text-center transition-opacity duration-300">
+    <div class="w-full max-w-2xl flex flex-col items-center">
       <div class="mb-5 flex items-center justify-center w-full">
         <img
           src="logo.png"
           alt="PayDriver Logo"
-          class="w-full max-w-[380px] sm:max-w-[440px] max-h-80 object-contain mx-auto"
+          class="w-[94vw] max-w-[600px] h-auto max-h-[42vh] object-contain mx-auto"
           onerror="this.style.display='none'; document.getElementById('splashLogoFallback').classList.remove('hidden');"
         />
         <div id="splashLogoFallback" class="hidden flex flex-col items-center">
@@ -116,14 +116,14 @@
   <!-- =====================================================================
        TELA 1: LOGIN E PRIMEIRO CADASTRO (PLACA + SENHA 4 DÍGITOS)
        ===================================================================== -->
-  <div id="authScreen" class="hidden w-full max-w-md mx-auto px-4 py-5 min-h-screen flex-col justify-between">
+  <div id="authScreen" class="hidden w-full max-w-xl mx-auto px-3 sm:px-5 py-4 min-h-screen flex-col justify-between">
     <div>
       <header class="flex flex-col items-center justify-center text-center mt-1 mb-4">
         <img
           id="authLogoTrigger"
           src="logo.png"
           alt="PayDriver Logo"
-          class="w-full max-w-[360px] sm:max-w-[400px] max-h-72 object-contain mx-auto cursor-pointer select-none"
+          class="w-[94vw] max-w-[560px] h-auto max-h-[36vh] object-contain mx-auto cursor-pointer select-none"
           onerror="this.style.display='none'; document.getElementById('authLogoFallback').classList.remove('hidden');"
         />
         <div id="authLogoFallback" class="hidden flex items-center gap-4 px-7 py-5 rounded-3xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
@@ -144,179 +144,181 @@
         </p>
       </header>
 
-      <!-- Seletor de Aba -->
-      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 mb-5">
-        <button
-          type="button"
-          id="tabLoginBtn"
-          onclick="switchAuthTab('login')"
-          class="py-2.5 rounded-xl text-xs font-extrabold transition-all bg-white text-slate-900 shadow-sm border border-slate-200/60"
-        >
-          Já tenho cadastro
-        </button>
-        <button
-          type="button"
-          id="tabRegisterBtn"
-          onclick="switchAuthTab('register')"
-          class="py-2.5 rounded-xl text-xs font-bold transition-all text-slate-500 hover:text-slate-900"
-        >
-          Primeiro Cadastro
-        </button>
-      </div>
-
-      <!-- Card Principal -->
-      <div class="rounded-3xl bg-white border-2 border-slate-100 p-6 shadow-xl shadow-slate-200/60">
-        <!-- Alerta de Erro -->
-        <div id="authErrorBox" class="hidden mb-4 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium flex items-start gap-2.5">
-          <i data-lucide="alert-circle" class="w-4 h-4 text-red-500 shrink-0 mt-0.5"></i>
-          <span id="authErrorText">Verifique os dados informados.</span>
+      <div class="max-w-md mx-auto">
+        <!-- Seletor de Aba -->
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 mb-5">
+          <button
+            type="button"
+            id="tabLoginBtn"
+            onclick="switchAuthTab('login')"
+            class="py-2.5 rounded-xl text-xs font-extrabold transition-all bg-white text-slate-900 shadow-sm border border-slate-200/60"
+          >
+            Já tenho cadastro
+          </button>
+          <button
+            type="button"
+            id="tabRegisterBtn"
+            onclick="switchAuthTab('register')"
+            class="py-2.5 rounded-xl text-xs font-bold transition-all text-slate-500 hover:text-slate-900"
+          >
+            Primeiro Cadastro
+          </button>
         </div>
 
-        <!-- FORMULÁRIO 1: LOGIN -->
-        <form id="loginForm" autocomplete="off" onsubmit="handleLogin(event)" class="space-y-4">
-          <div>
-            <h2 class="text-lg font-black text-slate-900">Acessar minha conta</h2>
-            <p class="text-xs text-slate-500">Entre com a placa do carro e sua senha de 4 números</p>
+        <!-- Card Principal -->
+        <div class="rounded-3xl bg-white border-2 border-slate-100 p-6 shadow-xl shadow-slate-200/60">
+          <!-- Alerta de Erro -->
+          <div id="authErrorBox" class="hidden mb-4 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium flex items-start gap-2.5">
+            <i data-lucide="alert-circle" class="w-4 h-4 text-red-500 shrink-0 mt-0.5"></i>
+            <span id="authErrorText">Verifique os dados informados.</span>
           </div>
 
-          <div>
-            <label for="loginPlate" class="block text-xs font-bold text-slate-700 mb-1.5">Placa do Veículo *</label>
-            <div class="relative">
-              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
-                <i data-lucide="car" class="w-4 h-4"></i>
-              </span>
-              <input
-                type="text"
-                id="loginPlate"
-                name="veiculo_placa_login_driver"
-                maxlength="8"
-                required
-                autocomplete="off"
-                autocorrect="off"
-                autocapitalize="characters"
-                spellcheck="false"
-                oninput="formatPlateInput(this)"
-                placeholder="ABC-1D23"
-                class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl pl-10 pr-4 py-3.5 text-base font-black uppercase tracking-wider text-slate-900 placeholder-slate-400 outline-none"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label for="loginPin" class="block text-xs font-bold text-slate-700 mb-1.5">Senha (4 dígitos) *</label>
-            <div class="relative">
-              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
-                <i data-lucide="lock" class="w-4 h-4"></i>
-              </span>
-              <input
-                type="password"
-                id="loginPin"
-                name="senha_atual_pin_driver"
-                maxlength="4"
-                pattern="\d{4}"
-                inputmode="numeric"
-                required
-                autocomplete="current-password"
-                placeholder="••••"
-                class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl pl-10 pr-4 py-3.5 text-lg font-black tracking-[0.35em] text-slate-900 placeholder-slate-400 outline-none tabular-nums"
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            id="loginBtn"
-            class="w-full py-4 rounded-2xl bg-[#FF6B00] hover:bg-[#E05D00] active:scale-[0.98] text-white font-black text-sm orange-glow transition-all flex items-center justify-center gap-2 mt-2"
-          >
-            <i data-lucide="cloud" class="w-4 h-4 stroke-[2.5]"></i>
-            <span>Entrar no PayDriver</span>
-          </button>
-        </form>
-
-        <!-- FORMULÁRIO 2: PRIMEIRO CADASTRO -->
-        <form id="registerForm" autocomplete="off" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
-          <div>
-            <h2 class="text-lg font-black text-slate-900">Cadastro do Motorista</h2>
-            <p class="text-xs text-slate-500">Crie sua conta para controlar suas corridas e gastos</p>
-          </div>
-
-          <div>
-            <label for="regName" class="block text-xs font-bold text-slate-700 mb-1">Nome Completo *</label>
-            <input
-              type="text"
-              id="regName"
-              name="motorista_nome_completo_driver"
-              autocomplete="name"
-              required
-              placeholder="Ex: João da Silva"
-              class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl px-4 py-3 text-sm font-semibold text-slate-900 placeholder-slate-400 outline-none"
-            />
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
+          <!-- FORMULÁRIO 1: LOGIN -->
+          <form id="loginForm" autocomplete="off" onsubmit="handleLogin(event)" class="space-y-4">
             <div>
-              <label for="regPlate" class="block text-xs font-bold text-slate-700 mb-1">Placa do Carro *</label>
-              <input
-                type="text"
-                id="regPlate"
-                name="veiculo_placa_cadastro_driver"
-                maxlength="8"
-                required
-                autocomplete="off"
-                autocorrect="off"
-                autocapitalize="characters"
-                spellcheck="false"
-                oninput="formatPlateInput(this)"
-                placeholder="ABC-1D23"
-                class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl px-3.5 py-3 text-sm font-black uppercase tracking-wider text-slate-900 placeholder-slate-400 outline-none"
-              />
+              <h2 class="text-lg font-black text-slate-900">Acessar minha conta</h2>
+              <p class="text-xs text-slate-500">Entre com a placa do carro e sua senha de 4 números</p>
             </div>
 
             <div>
-              <label for="regPin" class="block text-xs font-bold text-slate-700 mb-1">Criar Senha (4 nº) *</label>
+              <label for="loginPlate" class="block text-xs font-bold text-slate-700 mb-1.5">Placa do Veículo *</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                  <i data-lucide="car" class="w-4 h-4"></i>
+                </span>
+                <input
+                  type="text"
+                  id="loginPlate"
+                  name="veiculo_placa_login_driver"
+                  maxlength="8"
+                  required
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  oninput="formatPlateInput(this)"
+                  placeholder="ABC-1D23"
+                  class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl pl-10 pr-4 py-3.5 text-base font-black uppercase tracking-wider text-slate-900 placeholder-slate-400 outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="loginPin" class="block text-xs font-bold text-slate-700 mb-1.5">Senha (4 dígitos) *</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                  <i data-lucide="lock" class="w-4 h-4"></i>
+                </span>
+                <input
+                  type="password"
+                  id="loginPin"
+                  name="senha_atual_pin_driver"
+                  maxlength="4"
+                  pattern="\d{4}"
+                  inputmode="numeric"
+                  required
+                  autocomplete="current-password"
+                  placeholder="••••"
+                  class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl pl-10 pr-4 py-3.5 text-lg font-black tracking-[0.35em] text-slate-900 placeholder-slate-400 outline-none tabular-nums"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              id="loginBtn"
+              class="w-full py-4 rounded-2xl bg-[#FF6B00] hover:bg-[#E05D00] active:scale-[0.98] text-white font-black text-sm orange-glow transition-all flex items-center justify-center gap-2 mt-2"
+            >
+              <i data-lucide="cloud" class="w-4 h-4 stroke-[2.5]"></i>
+              <span>Entrar no PayDriver</span>
+            </button>
+          </form>
+
+          <!-- FORMULÁRIO 2: PRIMEIRO CADASTRO -->
+          <form id="registerForm" autocomplete="off" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+            <div>
+              <h2 class="text-lg font-black text-slate-900">Cadastro do Motorista</h2>
+              <p class="text-xs text-slate-500">Crie sua conta para controlar suas corridas e gastos</p>
+            </div>
+
+            <div>
+              <label for="regName" class="block text-xs font-bold text-slate-700 mb-1">Nome Completo *</label>
               <input
-                type="password"
-                id="regPin"
-                name="nova_senha_pin_driver"
-                maxlength="4"
-                pattern="\d{4}"
-                inputmode="numeric"
+                type="text"
+                id="regName"
+                name="motorista_nome_completo_driver"
+                autocomplete="name"
                 required
-                autocomplete="new-password"
-                placeholder="Ex: 1234"
-                class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl px-3.5 py-3 text-sm font-black tracking-[0.25em] text-slate-900 placeholder-slate-400 outline-none tabular-nums"
+                placeholder="Ex: João da Silva"
+                class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl px-4 py-3 text-sm font-semibold text-slate-900 placeholder-slate-400 outline-none"
               />
             </div>
-          </div>
 
-          <div>
-            <label for="regPhone" class="block text-xs font-bold text-slate-700 mb-1">Telefone com DDD (WhatsApp) *</label>
-            <input
-              type="tel"
-              id="regPhone"
-              name="motorista_telefone_driver"
-              inputmode="numeric"
-              autocomplete="tel"
-              required
-              oninput="formatPhoneInput(this)"
-              placeholder="(51) 99999-9999"
-              class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl px-4 py-3 text-sm font-bold text-slate-900 placeholder-slate-400 outline-none tabular-nums"
-            />
-          </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="regPlate" class="block text-xs font-bold text-slate-700 mb-1">Placa do Carro *</label>
+                <input
+                  type="text"
+                  id="regPlate"
+                  name="veiculo_placa_cadastro_driver"
+                  maxlength="8"
+                  required
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  oninput="formatPlateInput(this)"
+                  placeholder="ABC-1D23"
+                  class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl px-3.5 py-3 text-sm font-black uppercase tracking-wider text-slate-900 placeholder-slate-400 outline-none"
+                />
+              </div>
 
-          <div class="p-3 rounded-2xl bg-[#FFF3E8] border border-[#FF6B00]/40 text-[11px] text-slate-700 leading-relaxed">
-            <strong class="text-slate-900">Taxa de ativação:</strong> R$ 19,90 via Pix na próxima tela. Após 30 dias, mensalidade de <strong>R$ 9,90</strong> via Pix.
-          </div>
+              <div>
+                <label for="regPin" class="block text-xs font-bold text-slate-700 mb-1">Criar Senha (4 nº) *</label>
+                <input
+                  type="password"
+                  id="regPin"
+                  name="nova_senha_pin_driver"
+                  maxlength="4"
+                  pattern="\d{4}"
+                  inputmode="numeric"
+                  required
+                  autocomplete="new-password"
+                  placeholder="Ex: 1234"
+                  class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl px-3.5 py-3 text-sm font-black tracking-[0.25em] text-slate-900 placeholder-slate-400 outline-none tabular-nums"
+                />
+              </div>
+            </div>
 
-          <button
-            type="submit"
-            id="registerBtn"
-            class="w-full py-4 rounded-2xl bg-[#FF6B00] hover:bg-[#E05D00] active:scale-[0.98] text-white font-black text-sm orange-glow transition-all flex items-center justify-center gap-2 mt-1"
-          >
-            <span>Continuar para Ativação Pix</span>
-            <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2.5]"></i>
-          </button>
-        </form>
+            <div>
+              <label for="regPhone" class="block text-xs font-bold text-slate-700 mb-1">Telefone com DDD (WhatsApp) *</label>
+              <input
+                type="tel"
+                id="regPhone"
+                name="motorista_telefone_driver"
+                inputmode="numeric"
+                autocomplete="tel"
+                required
+                oninput="formatPhoneInput(this)"
+                placeholder="(51) 99999-9999"
+                class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl px-4 py-3 text-sm font-bold text-slate-900 placeholder-slate-400 outline-none tabular-nums"
+              />
+            </div>
+
+            <div class="p-3 rounded-2xl bg-[#FFF3E8] border border-[#FF6B00]/40 text-[11px] text-slate-700 leading-relaxed">
+              <strong class="text-slate-900">Taxa de ativação:</strong> R$ 19,90 via Pix na próxima tela. Após 30 dias, mensalidade de <strong>R$ 9,90</strong> via Pix.
+            </div>
+
+            <button
+              type="submit"
+              id="registerBtn"
+              class="w-full py-4 rounded-2xl bg-[#FF6B00] hover:bg-[#E05D00] active:scale-[0.98] text-white font-black text-sm orange-glow transition-all flex items-center justify-center gap-2 mt-1"
+            >
+              <span>Continuar para Ativação Pix</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2.5]"></i>
+            </button>
+          </form>
+        </div>
       </div>
     </div>
 
@@ -343,13 +345,13 @@
   <!-- =====================================================================
        TELA 2: ATIVAÇÃO PIX (R$ 19,90) E RENOVAÇÃO MENSAL (R$ 9,90)
        ===================================================================== -->
-  <div id="pixScreen" class="hidden w-full max-w-md mx-auto px-4 py-5 min-h-screen flex-col justify-between">
+  <div id="pixScreen" class="hidden w-full max-w-xl mx-auto px-3 sm:px-5 py-4 min-h-screen flex-col justify-between">
     <div>
       <header class="flex flex-col items-center text-center mb-4">
         <img
           src="logo.png"
           alt="PayDriver Logo"
-          class="w-full max-w-[340px] sm:max-w-[380px] max-h-64 object-contain mx-auto mb-2"
+          class="w-[92vw] max-w-[520px] h-auto max-h-[32vh] object-contain mx-auto mb-2"
           onerror="this.style.display='none'"
         />
         <span id="pixBadgeType" class="px-3 py-1 rounded-full bg-[#FFF3E8] border border-[#FF6B00] text-[11px] font-extrabold text-slate-900 uppercase tracking-wider">
@@ -357,7 +359,7 @@
         </span>
       </header>
 
-      <div class="rounded-3xl bg-white border-2 border-slate-100 p-6 shadow-xl shadow-slate-200/60 text-center">
+      <div class="max-w-md mx-auto rounded-3xl bg-white border-2 border-slate-100 p-6 shadow-xl shadow-slate-200/60 text-center">
         <div class="w-14 h-14 rounded-2xl bg-[#FFF3E8] border border-[#FF6B00] text-[#E05D00] flex items-center justify-center mx-auto mb-3 orange-pulse">
           <i data-lucide="qr-code" class="w-7 h-7"></i>
         </div>
@@ -435,7 +437,7 @@
        TELA 3: APLICATIVO PRINCIPAL (DASHBOARD FINANCEIRO PAYDRIVER)
        ===================================================================== -->
   <div id="appScreen" class="hidden flex-col justify-between min-h-screen pb-28 bg-white">
-    <main class="w-full max-w-2xl mx-auto px-4 sm:px-6 pt-4 pb-6 flex-1">
+    <main class="w-full max-w-2xl mx-auto px-3 sm:px-6 pt-4 pb-6 flex-1">
 
       <!-- BARRA SUPERIOR: PLACA / STATUS NUVEM / DIAS RESTANTES / SAIR -->
       <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
@@ -470,12 +472,12 @@
         </div>
       </div>
 
-      <!-- LOGO CENTRALIZADO AMPLIADO -->
-      <header class="flex flex-col items-center justify-center text-center mb-5">
+      <!-- LOGO CENTRALIZADO (UM POUCO MENOR QUE A MEDIDA DA JANELA) -->
+      <header class="flex flex-col items-center justify-center text-center mb-4">
         <img
           src="logo.png"
           alt="PayDriver Logo"
-          class="w-full max-w-[380px] sm:max-w-[460px] max-h-80 object-contain mx-auto"
+          class="w-[94vw] max-w-[600px] h-auto max-h-[38vh] object-contain mx-auto"
           onerror="this.style.display='none'; document.getElementById('appLogoFallback').classList.remove('hidden');"
         />
 
