@@ -1107,20 +1107,17 @@
 
 
   <!-- =====================================================================
-       LÓGICA COMPLETA PAYDRIVER (CHAVES ISOLADAS DO PAYFRETE)
+       LÓGICA COMPLETA PAYDRIVER (CONECTADA À NOVA PLANILHA GOOGLE)
        ===================================================================== -->
   <script>
-    // IMPORTANTE: Substitua pela URL do novo Google Apps Script exclusivo do PayDriver
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby7snlAf-VJAc9M3fgnXQhqP2ezTUOKP4t5NMWKhAWjpmSeuGh7-gALYpOWjKUxnhNR/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyh_Ux8Pp5ylDQErPzLuAfQsbVwQZHeG26tYuwx_YSCLCahNnImhUtsBE-8eGykSzhS/exec";
     const ADMIN_WHATSAPP = "5551992743197";
     const ADMIN_MASTER_PIN = "1992";
 
-    // Chaves Pix (você pode gerar novas com descrição "Ativacao PayDriver" e "Mensalidade PayDriver" se desejar)
     const PIX_ATIVACAO_KEY = "00020126650014BR.GOV.BCB.PIX0122scherer1992@icloud.com0217Ativacao PayFrete520400005303986540519.905802BR5916CRISTIAN SCHERER6009SAO PAULO622605222BJnyTCe1r4kIO1yiGn91F63043F9A";
     const PIX_MENSALIDADE_KEY = "00020126680014BR.GOV.BCB.PIX0122scherer1992@icloud.com0220Mensalidade PayFrete52040000530398654049.905802BR5916CRISTIAN SCHERER6009SAO PAULO622605224tN8hVskbJPfUJBM61iVxV6304CB2A";
 
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-    // Chaves de armazenamento isoladas para não conflitar com o PayFrete
     const SESSION_KEY = 'paydriver_cloud_session_v1';
     const LOCAL_DRIVERS_KEY = 'paydriver_local_drivers_v1';
     const LAST_PLATE_KEY = 'paydriver_last_valid_plate_v1';
