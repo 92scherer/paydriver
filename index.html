@@ -1,0 +1,2651 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PayDriver | O amigo do motorista</title>
+
+  <!-- Configuração PWA (Android & iOS Safari) -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#00E65B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PayDriver" />
+  <link rel="apple-touch-icon" href="logo.png" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            neon: '#00E65B',
+            neonDark: '#00B848',
+            neonSoft: '#E8FFF0',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html, body {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseNeon {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0, 230, 91, 0.45); }
+      50% { box-shadow: 0 0 0 12px rgba(0, 230, 91, 0); }
+    }
+    .neon-pulse {
+      animation: pulseNeon 1.8s infinite;
+    }
+
+    .neon-glow {
+      box-shadow: 0 10px 25px -5px rgba(0, 230, 91, 0.35);
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 min-h-screen flex flex-col justify-between antialiased">
+
+  <!-- =====================================================================
+       TELA 0: SPLASH SCREEN (2 SEGUNDOS)
+       ===================================================================== -->
+  <div id="splashScreen" class="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center px-6 text-center transition-opacity duration-300">
+    <div class="max-w-md w-full flex flex-col items-center">
+      <div class="mb-6 flex items-center justify-center w-full">
+        <img
+          src="logo.png"
+          alt="PayDriver Logo"
+          class="h-72 sm:h-80 w-auto max-w-[92vw] object-contain mx-auto"
+          onerror="this.style.display='none'; document.getElementById('splashLogoFallback').classList.remove('hidden');"
+        />
+        <div id="splashLogoFallback" class="hidden flex flex-col items-center">
+          <div class="w-36 h-36 rounded-3xl bg-[#00E65B] flex items-center justify-center text-slate-950 shadow-xl neon-glow mb-4">
+            <i data-lucide="car-front" class="w-20 h-20 stroke-[2.5]"></i>
+          </div>
+          <span class="text-5xl font-black tracking-tight text-slate-900">
+            Pay<span class="text-[#00C850]">Driver</span>
+          </span>
+        </div>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 leading-tight">
+        PayDriver, <span class="text-[#00B848]">o amigo do motorista</span>
+      </h1>
+      <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 mt-3">
+        Controle Financeiro Uber, 99 e Particular
+      </p>
+
+      <div class="w-48 h-1.5 bg-slate-100 rounded-full overflow-hidden mt-8 border border-slate-200">
+        <div id="splashProgress" class="h-full bg-[#00E65B] transition-all duration-[2000ms] ease-linear w-0"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================================
+       TELA 1: LOGIN E PRIMEIRO CADASTRO (PLACA + SENHA 4 DÍGITOS)
+       ===================================================================== -->
+  <div id="authScreen" class="hidden w-full max-w-md mx-auto px-5 py-6 min-h-screen flex-col justify-between">
+    <div>
+      <header class="flex flex-col items-center justify-center text-center mt-1 mb-5">
+        <img
+          id="authLogoTrigger"
+          src="logo.png"
+          alt="PayDriver Logo"
+          class="h-56 sm:h-64 w-auto max-w-[90vw] object-contain mx-auto cursor-pointer select-none"
+          onerror="this.style.display='none'; document.getElementById('authLogoFallback').classList.remove('hidden');"
+        />
+        <div id="authLogoFallback" class="hidden flex items-center gap-4 px-7 py-5 rounded-3xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
+          <div class="w-16 h-16 rounded-2xl bg-[#00E65B] flex items-center justify-center text-slate-950">
+            <i data-lucide="car-front" class="w-9 h-9 stroke-[2.5]"></i>
+          </div>
+          <div class="text-left">
+            <span class="block text-4xl font-black tracking-tight text-slate-900 leading-none">
+              Pay<span class="text-[#00B848]">Driver</span>
+            </span>
+            <span class="block text-xs font-bold uppercase tracking-widest text-slate-500 mt-1.5">
+              O amigo do motorista
+            </span>
+          </div>
+        </div>
+        <p class="text-xs font-semibold text-slate-500 mt-2">
+          PayDriver, o amigo do motorista
+        </p>
+      </header>
+
+      <!-- Seletor de Aba -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 mb-5">
+        <button
+          type="button"
+          id="tabLoginBtn"
+          onclick="switchAuthTab('login')"
+          class="py-2.5 rounded-xl text-xs font-extrabold transition-all bg-white text-slate-900 shadow-sm border border-slate-200/60"
+        >
+          Já tenho cadastro
+        </button>
+        <button
+          type="button"
+          id="tabRegisterBtn"
+          onclick="switchAuthTab('register')"
+          class="py-2.5 rounded-xl text-xs font-bold transition-all text-slate-500 hover:text-slate-900"
+        >
+          Primeiro Cadastro
+        </button>
+      </div>
+
+      <!-- Card Principal -->
+      <div class="rounded-3xl bg-white border-2 border-slate-100 p-6 shadow-xl shadow-slate-200/60">
+        <!-- Alerta de Erro -->
+        <div id="authErrorBox" class="hidden mb-4 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium flex items-start gap-2.5">
+          <i data-lucide="alert-circle" class="w-4 h-4 text-red-500 shrink-0 mt-0.5"></i>
+          <span id="authErrorText">Verifique os dados informados.</span>
+        </div>
+
+        <!-- FORMULÁRIO 1: LOGIN -->
+        <form id="loginForm" autocomplete="off" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <h2 class="text-lg font-black text-slate-900">Acessar minha conta</h2>
+            <p class="text-xs text-slate-500">Entre com a placa do carro e sua senha de 4 números</p>
+          </div>
+
+          <div>
+            <label for="loginPlate" class="block text-xs font-bold text-slate-700 mb-1.5">Placa do Veículo *</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                <i data-lucide="car" class="w-4 h-4"></i>
+              </span>
+              <input
+                type="text"
+                id="loginPlate"
+                name="veiculo_placa_login_driver"
+                maxlength="8"
+                required
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                oninput="formatPlateInput(this)"
+                placeholder="ABC-1D23"
+                class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl pl-10 pr-4 py-3.5 text-base font-black uppercase tracking-wider text-slate-900 placeholder-slate-400 outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="loginPin" class="block text-xs font-bold text-slate-700 mb-1.5">Senha (4 dígitos) *</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                <i data-lucide="lock" class="w-4 h-4"></i>
+              </span>
+              <input
+                type="password"
+                id="loginPin"
+                name="senha_atual_pin_driver"
+                maxlength="4"
+                pattern="\d{4}"
+                inputmode="numeric"
+                required
+                autocomplete="current-password"
+                placeholder="••••"
+                class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl pl-10 pr-4 py-3.5 text-lg font-black tracking-[0.35em] text-slate-900 placeholder-slate-400 outline-none tabular-nums"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            id="loginBtn"
+            class="w-full py-4 rounded-2xl bg-[#00E65B] hover:bg-[#00D453] active:scale-[0.98] text-slate-950 font-black text-sm neon-glow transition-all flex items-center justify-center gap-2 mt-2"
+          >
+            <i data-lucide="cloud" class="w-4 h-4 stroke-[2.5]"></i>
+            <span>Entrar no PayDriver</span>
+          </button>
+        </form>
+
+        <!-- FORMULÁRIO 2: PRIMEIRO CADASTRO -->
+        <form id="registerForm" autocomplete="off" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+          <div>
+            <h2 class="text-lg font-black text-slate-900">Cadastro do Motorista</h2>
+            <p class="text-xs text-slate-500">Crie sua conta para controlar suas corridas e gastos</p>
+          </div>
+
+          <div>
+            <label for="regName" class="block text-xs font-bold text-slate-700 mb-1">Nome Completo *</label>
+            <input
+              type="text"
+              id="regName"
+              name="motorista_nome_completo_driver"
+              autocomplete="name"
+              required
+              placeholder="Ex: João da Silva"
+              class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl px-4 py-3 text-sm font-semibold text-slate-900 placeholder-slate-400 outline-none"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="regPlate" class="block text-xs font-bold text-slate-700 mb-1">Placa do Carro *</label>
+              <input
+                type="text"
+                id="regPlate"
+                name="veiculo_placa_cadastro_driver"
+                maxlength="8"
+                required
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                oninput="formatPlateInput(this)"
+                placeholder="ABC-1D23"
+                class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl px-3.5 py-3 text-sm font-black uppercase tracking-wider text-slate-900 placeholder-slate-400 outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="regPin" class="block text-xs font-bold text-slate-700 mb-1">Criar Senha (4 nº) *</label>
+              <input
+                type="password"
+                id="regPin"
+                name="nova_senha_pin_driver"
+                maxlength="4"
+                pattern="\d{4}"
+                inputmode="numeric"
+                required
+                autocomplete="new-password"
+                placeholder="Ex: 1234"
+                class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl px-3.5 py-3 text-sm font-black tracking-[0.25em] text-slate-900 placeholder-slate-400 outline-none tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="regPhone" class="block text-xs font-bold text-slate-700 mb-1">Telefone com DDD (WhatsApp) *</label>
+            <input
+              type="tel"
+              id="regPhone"
+              name="motorista_telefone_driver"
+              inputmode="numeric"
+              autocomplete="tel"
+              required
+              oninput="formatPhoneInput(this)"
+              placeholder="(51) 99999-9999"
+              class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl px-4 py-3 text-sm font-bold text-slate-900 placeholder-slate-400 outline-none tabular-nums"
+            />
+          </div>
+
+          <div class="p-3 rounded-2xl bg-[#E8FFF0] border border-[#00E65B]/50 text-[11px] text-slate-700 leading-relaxed">
+            <strong class="text-slate-900">Taxa de ativação:</strong> R$ 19,90 via Pix na próxima tela. Após 30 dias, mensalidade de <strong>R$ 9,90</strong> via Pix.
+          </div>
+
+          <button
+            type="submit"
+            id="registerBtn"
+            class="w-full py-4 rounded-2xl bg-[#00E65B] hover:bg-[#00D453] active:scale-[0.98] text-slate-950 font-black text-sm neon-glow transition-all flex items-center justify-center gap-2 mt-1"
+          >
+            <span>Continuar para Ativação Pix</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2.5]"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <footer class="mt-8 text-center">
+      <!-- Banner de Instalação PWA (Android / Chrome) -->
+      <div id="pwaInstallBanner" class="hidden mb-3">
+        <button
+          type="button"
+          onclick="installPayDriverApp()"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold shadow-md hover:bg-slate-800 transition-all"
+        >
+          <i data-lucide="smartphone" class="w-4 h-4 text-[#00E65B]"></i>
+          <span>Instalar App na Tela Inicial</span>
+        </button>
+      </div>
+
+      <p class="text-[11px] text-slate-400 font-medium">
+        <span onclick="openAdminPinModal()" class="cursor-pointer hover:text-slate-600">PayDriver</span> &bull; O amigo do motorista
+      </p>
+    </footer>
+  </div>
+
+
+  <!-- =====================================================================
+       TELA 2: ATIVAÇÃO PIX (R$ 19,90) E RENOVAÇÃO MENSAL (R$ 9,90)
+       ===================================================================== -->
+  <div id="pixScreen" class="hidden w-full max-w-md mx-auto px-5 py-6 min-h-screen flex-col justify-between">
+    <div>
+      <header class="flex flex-col items-center text-center mb-5">
+        <img
+          src="logo.png"
+          alt="PayDriver Logo"
+          class="h-48 sm:h-52 w-auto max-w-[88vw] object-contain mx-auto mb-2"
+          onerror="this.style.display='none'"
+        />
+        <span id="pixBadgeType" class="px-3 py-1 rounded-full bg-[#E8FFF0] border border-[#00E65B] text-[11px] font-extrabold text-slate-900 uppercase tracking-wider">
+          Ativação de Conta
+        </span>
+      </header>
+
+      <div class="rounded-3xl bg-white border-2 border-slate-100 p-6 shadow-xl shadow-slate-200/60 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-[#E8FFF0] border border-[#00E65B] text-[#009E3E] flex items-center justify-center mx-auto mb-3 neon-pulse">
+          <i data-lucide="qr-code" class="w-7 h-7"></i>
+        </div>
+
+        <h2 id="pixTitle" class="text-xl font-black text-slate-900">
+          Ative seu acesso por R$ 19,90
+        </h2>
+        <p id="pixSubtitle" class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+          1º Copie a chave Pix e pague no seu banco. 2º Envie o comprovante no WhatsApp para liberar o sistema na hora.
+        </p>
+
+        <div class="my-5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Valor a pagar via Pix</span>
+          <span id="pixAmountDisplay" class="block text-3xl font-black text-[#00A843] tabular-nums mt-0.5">
+            R$ 19,90
+          </span>
+          <span id="pixDriverSummary" class="block text-[11px] font-semibold text-slate-500 mt-1">
+            Placa: ABC-1D23
+          </span>
+        </div>
+
+        <div class="text-left mb-4">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            1. Chave Pix (Copia e Cola)
+          </label>
+          <textarea
+            id="pixKeyBox"
+            readonly
+            rows="3"
+            class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-[11px] font-mono text-slate-700 resize-none outline-none break-all"
+          ></textarea>
+        </div>
+
+        <button
+          type="button"
+          onclick="copyPixCode()"
+          class="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-extrabold text-xs transition-all flex items-center justify-center gap-2 mb-3"
+        >
+          <i data-lucide="copy" class="w-4 h-4 text-[#00E65B]"></i>
+          <span>Copiar Chave Pix</span>
+        </button>
+
+        <button
+          type="button"
+          id="confirmPixBtn"
+          onclick="sendReceiptAndActivate()"
+          class="w-full py-4 px-4 rounded-2xl bg-[#00E65B] hover:bg-[#00D453] active:scale-[0.98] text-slate-950 font-black text-sm neon-glow transition-all flex items-center justify-center gap-2"
+        >
+          <i data-lucide="send" class="w-5 h-5 stroke-[2.5]"></i>
+          <span>Enviar Comprovante no WhatsApp e Liberar</span>
+        </button>
+
+        <p class="text-[11px] text-slate-500 font-medium mt-2.5">
+          Ao tocar acima, seu WhatsApp abrirá para anexar o comprovante e o painel será liberado automaticamente.
+        </p>
+
+        <div class="mt-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-left flex items-start gap-2.5">
+          <i data-lucide="calendar-clock" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+          <p class="text-[11px] text-amber-900 leading-relaxed">
+            <strong>Aviso importante:</strong> Após 30 dias de uso, será solicitada a renovação da mensalidade no valor de <strong>R$ 9,90 via Pix</strong> diretamente na tela do aplicativo.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-6 text-center">
+      <button type="button" onclick="logoutDriver()" class="text-xs font-bold text-slate-400 hover:text-slate-700 underline underline-offset-2">
+        Voltar para tela de login
+      </button>
+    </div>
+  </div>
+
+
+  <!-- =====================================================================
+       TELA 3: APLICATIVO PRINCIPAL (DASHBOARD FINANCEIRO PAYDRIVER)
+       ===================================================================== -->
+  <div id="appScreen" class="hidden flex-col justify-between min-h-screen pb-28 bg-white">
+    <main class="w-full max-w-2xl mx-auto px-4 sm:px-6 pt-4 pb-6 flex-1">
+
+      <!-- BARRA SUPERIOR: PLACA / STATUS NUVEM / DIAS RESTANTES / SAIR -->
+      <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+        <div class="flex items-center gap-1.5">
+          <span id="plateBadge" class="px-3 py-1.5 rounded-full bg-slate-900 text-white text-xs font-black tracking-wider uppercase">
+            ABC-1D23
+          </span>
+          <button
+            type="button"
+            onclick="syncWithCloud(true)"
+            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition-colors"
+            title="Sincronizar com Google Drive"
+          >
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-[#00E65B]"></span>
+            <span id="syncText">Nuvem</span>
+            <i data-lucide="refresh-cw" id="syncIcon" class="w-3 h-3 text-slate-500"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <span id="daysRemainingBadge" class="px-2.5 py-1.5 rounded-full bg-[#E8FFF0] border border-[#00E65B]/60 text-[11px] font-bold text-slate-800">
+            30 dias
+          </span>
+          <button
+            type="button"
+            onclick="logoutDriver()"
+            title="Sair da conta"
+            class="p-2 rounded-full bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 transition-colors"
+          >
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- LOGO CENTRALIZADO -->
+      <header class="flex flex-col items-center justify-center text-center mb-6">
+        <img
+          src="logo.png"
+          alt="PayDriver Logo"
+          class="h-56 sm:h-72 w-auto max-w-[92vw] object-contain mx-auto"
+          onerror="this.style.display='none'; document.getElementById('appLogoFallback').classList.remove('hidden');"
+        />
+
+        <div id="appLogoFallback" class="hidden flex flex-col items-center justify-center py-3">
+          <div class="flex items-center gap-4 px-8 py-5 rounded-3xl bg-slate-50 border-2 border-slate-100 shadow-sm">
+            <div class="w-16 h-16 rounded-2xl bg-[#00E65B] flex items-center justify-center text-slate-950 shadow-sm">
+              <i data-lucide="car-front" class="w-9 h-9 stroke-[2.5]"></i>
+            </div>
+            <div class="text-left">
+              <span class="block text-4xl sm:text-5xl font-black tracking-tight text-slate-900 leading-none">
+                Pay<span class="text-[#00B848]">Driver</span>
+              </span>
+              <span class="block text-xs font-bold uppercase tracking-[0.2em] text-slate-500 mt-1.5">
+                O amigo do motorista
+              </span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- FILTROS DE PERÍODO -->
+      <section aria-label="Filtro de Período" class="mb-5">
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+          <button type="button" onclick="setPeriodFilter('daily')" id="filter-daily" class="filter-btn py-2 px-2 rounded-xl text-xs font-extrabold transition-all bg-[#00E65B] text-slate-950 shadow-sm">
+            Diário
+          </button>
+          <button type="button" onclick="setPeriodFilter('weekly')" id="filter-weekly" class="filter-btn py-2 px-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+            Semanal
+          </button>
+          <button type="button" onclick="setPeriodFilter('biweekly')" id="filter-biweekly" class="filter-btn py-2 px-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+            Quinzenal
+          </button>
+          <button type="button" onclick="setPeriodFilter('monthly')" id="filter-monthly" class="filter-btn py-2 px-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+            Mensal
+          </button>
+          <button type="button" onclick="setPeriodFilter('semiannual')" id="filter-semiannual" class="filter-btn py-2 px-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+            Semestral
+          </button>
+          <button type="button" onclick="setPeriodFilter('annual')" id="filter-annual" class="filter-btn py-2 px-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+            Anual
+          </button>
+        </div>
+      </section>
+
+      <!-- DASHBOARD FINANCEIRO -->
+      <section aria-label="Resumo Financeiro" class="space-y-3.5 mb-5">
+        <div class="relative overflow-hidden rounded-3xl bg-white border-2 border-slate-100 p-5 sm:p-6 shadow-xl shadow-slate-200/50">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#00E65B] animate-pulse"></span>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Lucro Líquido Real</span>
+            </div>
+            <span id="profitMarginBadge" class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#E8FFF0] text-[#008A36] border border-[#00E65B]/50">
+              0% livre
+            </span>
+          </div>
+
+          <div class="my-1">
+            <p id="netProfitValue" class="text-4xl sm:text-5xl font-black tracking-tight text-[#00A843] tabular-nums leading-tight">
+              R$ 0,00
+            </p>
+          </div>
+
+          <p class="text-xs font-medium text-slate-500 mt-1">
+            Quanto realmente sobrou livre no seu bolso neste período.
+          </p>
+
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mt-4 flex border border-slate-200/60">
+            <div id="profitProgressBar" class="bg-[#00E65B] h-full transition-all duration-500" style="width: 100%"></div>
+            <div id="costProgressBar" class="bg-red-500 h-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500">Bruto (Corridas / Apps)</span>
+              <div class="w-8 h-8 rounded-xl bg-[#E8FFF0] text-[#009E3E] flex items-center justify-center">
+                <i data-lucide="trending-up" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div>
+              <p id="grossRevenueValue" class="text-xl sm:text-2xl font-black text-slate-900 tabular-nums">
+                R$ 0,00
+              </p>
+              <p id="routeCountLabel" class="text-[11px] text-[#009E3E] font-bold mt-0.5">
+                0 lançamentos
+              </p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500">Total Custos</span>
+              <div class="w-8 h-8 rounded-xl bg-red-50 text-red-500 flex items-center justify-center">
+                <i data-lucide="trending-down" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div>
+              <p id="totalExpensesValue" class="text-xl sm:text-2xl font-black text-red-600 tabular-nums">
+                R$ 0,00
+              </p>
+              <p id="expenseCountLabel" class="text-[11px] text-slate-500 font-semibold mt-0.5">
+                0 gastos
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-white border border-slate-200 px-4 py-3 flex items-center gap-3 shadow-sm">
+            <div class="w-9 h-9 rounded-xl bg-[#E8FFF0] text-[#009E3E] flex items-center justify-center shrink-0">
+              <i data-lucide="wallet" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[11px] text-slate-500 font-semibold truncate">Média / Turno</p>
+              <p id="avgProfitPerRoute" class="text-sm sm:text-base font-black text-slate-900 tabular-nums truncate">
+                R$ 0,00
+              </p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white border border-slate-200 px-4 py-3 flex items-center gap-3 shadow-sm">
+            <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+              <i data-lucide="gauge" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[11px] text-slate-500 font-semibold truncate">KM / Lucro por KM</p>
+              <p id="totalKmLabel" class="text-sm sm:text-base font-black text-slate-900 tabular-nums truncate">
+                0 km
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD CONTROLE COMBUSTÍVEL / KM -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <i data-lucide="fuel" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[11px] text-slate-500 font-bold uppercase tracking-wider">Consumo Combustível / KM</p>
+              <p id="fuelConsumptionSummary" class="text-sm sm:text-base font-black text-slate-900 tabular-nums truncate">
+                Sem abastecimentos com KM
+              </p>
+              <p id="fuelLastOdometerInfo" class="text-[11px] text-slate-500 font-medium truncate mt-0.5">
+                Registre o KM atual e litros no botão Novo Gasto
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="openFuelExpenseModal()"
+            class="px-3 py-2 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 text-[11px] font-extrabold text-slate-800 shrink-0 transition-colors"
+          >
+            + Abastecer
+          </button>
+        </div>
+      </section>
+
+      <!-- AÇÕES RÁPIDAS -->
+      <section aria-label="Compartilhar e Exportar" class="grid grid-cols-2 gap-2.5 mb-6">
+        <button type="button" onclick="shareWhatsAppSummary()" class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-[#E8FFF0] hover:bg-[#D5FCE3] active:scale-[0.98] border border-[#00E65B]/60 text-xs font-extrabold text-slate-900 transition-all">
+          <i data-lucide="share-2" class="w-4 h-4 text-[#009E3E]"></i>
+          Resumo WhatsApp
+        </button>
+        <button type="button" onclick="exportToCSV()" class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-[0.98] border border-slate-200 text-xs font-extrabold text-slate-700 transition-all">
+          <i data-lucide="download" class="w-4 h-4 text-slate-600"></i>
+          Exportar Planilha
+        </button>
+      </section>
+
+      <!-- EXTRATO -->
+      <section aria-label="Histórico de Lançamentos">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-black text-slate-900 tracking-wide flex items-center gap-2">
+            <i data-lucide="history" class="w-4 h-4 text-[#00B848]"></i>
+            Extrato de Movimentações
+          </h2>
+          <span id="filteredPeriodBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+            Diário (Hoje)
+          </span>
+        </div>
+
+        <div id="transactionsList" class="space-y-2.5"></div>
+
+        <div id="emptyState" class="hidden rounded-3xl bg-slate-50 border border-slate-200 p-7 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center mx-auto mb-3 text-[#00B848] shadow-sm">
+            <i data-lucide="car-front" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-sm font-black text-slate-900 mb-1">Nenhuma corrida ou gasto neste período</h3>
+          <p class="text-xs text-slate-500 max-w-xs mx-auto">
+            Toque em <strong class="text-[#009E3E]">+ Novo Ganho</strong> ou <strong class="text-red-600">+ Novo Gasto</strong> abaixo para registrar.
+          </p>
+        </div>
+      </section>
+
+      <footer class="mt-10 pt-4 border-t border-slate-100 text-center">
+        <p class="text-[11px] text-slate-400 font-medium">
+          PayDriver &bull; O amigo do motorista
+        </p>
+      </footer>
+    </main>
+
+    <!-- BARRA FIXA INFERIOR -->
+    <div class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3">
+      <div class="max-w-2xl mx-auto grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          onclick="openModal('route')"
+          class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-[#00E65B] hover:bg-[#00D453] active:scale-[0.97] text-slate-950 font-black text-sm neon-glow transition-all cursor-pointer"
+        >
+          <i data-lucide="plus-circle" class="w-5 h-5 stroke-[2.5]"></i>
+          Novo Ganho
+        </button>
+
+        <button
+          type="button"
+          onclick="openModal('expense')"
+          class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-white hover:bg-red-50 active:scale-[0.97] text-red-600 border-2 border-red-200 font-black text-sm transition-all cursor-pointer"
+        >
+          <i data-lucide="minus-circle" class="w-5 h-5 stroke-[2.5]"></i>
+          Novo Gasto
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================================
+       TELA 4: PAINEL ADMINISTRATIVO (GESTÃO DE MOTORISTAS E LIBERAÇÕES)
+       ===================================================================== -->
+  <div id="adminScreen" class="hidden w-full max-w-2xl mx-auto px-4 sm:px-6 py-6 min-h-screen flex-col justify-between bg-white">
+    <div>
+      <header class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-slate-900 text-[#00E65B] flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-black text-slate-900">Painel Admin PayDriver</h2>
+            <p class="text-[11px] text-slate-500">Gestão de placas, liberações e bloqueios</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="loadAdminDrivers(true)"
+            class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"
+            title="Atualizar lista"
+          >
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+          <button
+            type="button"
+            onclick="exitAdminPanel()"
+            class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold hover:bg-slate-800"
+          >
+            Sair
+          </button>
+        </div>
+      </header>
+
+      <!-- ESTATÍSTICAS -->
+      <div class="grid grid-cols-4 gap-2 mb-5">
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 text-center">
+          <span id="adminStatTotal" class="block text-xl font-black text-slate-900 tabular-nums">0</span>
+          <span class="text-[10px] font-bold uppercase text-slate-500">Total</span>
+        </div>
+        <div class="rounded-2xl bg-[#E8FFF0] border border-[#00E65B]/50 p-3 text-center">
+          <span id="adminStatActive" class="block text-xl font-black text-[#009E3E] tabular-nums">0</span>
+          <span class="text-[10px] font-bold uppercase text-[#008A36]">Ativos</span>
+        </div>
+        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-center">
+          <span id="adminStatPending" class="block text-xl font-black text-amber-600 tabular-nums">0</span>
+          <span class="text-[10px] font-bold uppercase text-amber-700">Pendentes</span>
+        </div>
+        <div class="rounded-2xl bg-red-50 border border-red-200 p-3 text-center">
+          <span id="adminStatBlocked" class="block text-xl font-black text-red-600 tabular-nums">0</span>
+          <span class="text-[10px] font-bold uppercase text-red-700">Bloqueados</span>
+        </div>
+      </div>
+
+      <!-- CAMPO DE BUSCA -->
+      <div class="relative mb-4">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </span>
+        <input
+          type="text"
+          id="adminSearchInput"
+          autocomplete="off"
+          oninput="renderAdminDriversList()"
+          placeholder="Buscar por nome, placa ou telefone..."
+          class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl pl-10 pr-4 py-3 text-sm font-semibold text-slate-900 placeholder-slate-400 outline-none"
+        />
+      </div>
+
+      <!-- LISTA DE MOTORISTAS -->
+      <div id="adminDriversList" class="space-y-3"></div>
+    </div>
+
+    <footer class="mt-8 pt-4 border-t border-slate-100 text-center">
+      <p class="text-[11px] text-slate-400 font-medium">
+        Administração PayDriver &bull; Sincronizado com Google Drive
+      </p>
+    </footer>
+  </div>
+
+
+  <!-- =====================================================================
+       MODAL 1: + NOVO GANHO (CORRIDA / FECHAMENTO DO DIA UBER / 99)
+       ===================================================================== -->
+  <div id="routeModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-lg bg-white border-t sm:border border-slate-200 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 animate-slide-up shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-[#E8FFF0] text-[#009E3E] flex items-center justify-center">
+            <i data-lucide="car-front" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-black text-slate-900">Registrar Ganho / Corrida</h3>
+            <p class="text-xs text-slate-500">Use um atalho ou informe o fechamento do app</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('route')" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="mb-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#009E3E] flex items-center gap-1.5">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+            Atalhos Favoritos (1 Toque)
+          </span>
+          <button type="button" onclick="togglePresetCreator()" class="text-[11px] font-bold text-slate-700 hover:text-[#009E3E] underline underline-offset-2">
+            + Criar Atalho
+          </button>
+        </div>
+
+        <div id="presetButtonsContainer" class="flex flex-wrap gap-2"></div>
+
+        <div id="presetCreatorBox" class="hidden mt-3 pt-3 border-t border-slate-200 space-y-2.5">
+          <p class="text-[11px] font-bold text-slate-700">Novo Atalho de Ganho:</p>
+          <div class="grid grid-cols-12 gap-2">
+            <input type="text" id="newPresetName" placeholder="Ex: Meta Uber Dia" class="col-span-6 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 outline-none" />
+            <input type="number" id="newPresetAmount" step="0.01" inputmode="decimal" placeholder="R$ 250" class="col-span-3 bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-extrabold text-[#009E3E] placeholder-slate-400 outline-none" />
+            <input type="number" id="newPresetKm" step="1" inputmode="numeric" placeholder="KM" class="col-span-3 bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs text-slate-900 placeholder-slate-400 outline-none" />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="togglePresetCreator()" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-500 hover:text-slate-900">Cancelar</button>
+            <button type="button" onclick="handleCreatePreset()" class="px-3.5 py-1.5 rounded-lg bg-[#00E65B] text-slate-950 text-[11px] font-black hover:bg-[#00D453]">Salvar Favorito</button>
+          </div>
+        </div>
+      </div>
+
+      <form id="routeForm" onsubmit="handleSaveRoute(event)" class="space-y-4">
+        <div>
+          <label for="routeAmount" class="block text-xs font-bold text-slate-700 mb-1.5">Valor Ganho (R$) *</label>
+          <input
+            type="number"
+            id="routeAmount"
+            step="0.01"
+            min="0.01"
+            inputmode="decimal"
+            required
+            placeholder="Ex: 280,00"
+            class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl px-4 py-3 text-2xl font-black text-[#00A843] placeholder-slate-400 outline-none tabular-nums"
+          />
+        </div>
+
+        <div>
+          <label for="routeDesc" class="block text-xs font-bold text-slate-700 mb-1.5">Aplicativo / Origem *</label>
+          <input
+            type="text"
+            id="routeDesc"
+            required
+            placeholder="Ex: Fechamento Uber / 99 / Corrida Particular"
+            class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl px-4 py-3 text-sm font-medium text-slate-900 placeholder-slate-400 outline-none"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="routeKm" class="block text-xs font-bold text-slate-700 mb-1.5">KM Rodados (opcional)</label>
+            <input
+              type="number"
+              id="routeKm"
+              step="0.1"
+              min="0"
+              inputmode="decimal"
+              placeholder="Ex: 140"
+              class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl px-4 py-3 text-sm font-bold text-slate-900 placeholder-slate-400 outline-none tabular-nums"
+            />
+          </div>
+
+          <div>
+            <label for="routeDate" class="block text-xs font-bold text-slate-700 mb-1.5">Data *</label>
+            <input
+              type="date"
+              id="routeDate"
+              required
+              class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl px-3.5 py-3 text-sm font-bold text-slate-900 outline-none"
+            />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-4 rounded-2xl bg-[#00E65B] hover:bg-[#00D453] active:scale-[0.99] text-slate-950 font-black text-sm neon-glow transition-all mt-1">
+          Salvar Ganho
+        </button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- =====================================================================
+       MODAL 2: + NOVO GASTO (COM CONTROLE COMBUSTÍVEL / KM, LAVAGEM, MEI)
+       ===================================================================== -->
+  <div id="expenseModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-lg bg-white border-t sm:border border-slate-200 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 animate-slide-up shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-red-50 text-red-500 flex items-center justify-center">
+            <i data-lucide="fuel" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-black text-slate-900">Registrar Novo Gasto</h3>
+            <p class="text-xs text-slate-500">Escolha a categoria e informe o valor</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('expense')" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="expenseForm" onsubmit="handleSaveExpense(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-2">Categoria do Gasto *</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="selectExpenseCategory('Combustível')" data-cat="Combustível" class="cat-btn flex flex-col items-center justify-center gap-1.5 p-3 rounded-2xl bg-red-50 border-2 border-red-500 text-red-700 text-xs font-extrabold transition-all">
+              <i data-lucide="fuel" class="w-5 h-5 text-red-500"></i>
+              Combustível
+            </button>
+
+            <button type="button" onclick="selectExpenseCategory('Manutenção')" data-cat="Manutenção" class="cat-btn flex flex-col items-center justify-center gap-1.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-600 text-xs font-bold transition-all">
+              <i data-lucide="wrench" class="w-5 h-5 text-amber-500"></i>
+              Óleo / Pneu
+            </button>
+
+            <button type="button" onclick="selectExpenseCategory('Lavagem / Estética')" data-cat="Lavagem / Estética" class="cat-btn flex flex-col items-center justify-center gap-1.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-600 text-xs font-bold transition-all">
+              <i data-lucide="sparkles" class="w-5 h-5 text-sky-500"></i>
+              Lavagem
+            </button>
+
+            <button type="button" onclick="selectExpenseCategory('Alimentação')" data-cat="Alimentação" class="cat-btn flex flex-col items-center justify-center gap-1.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-600 text-xs font-bold transition-all">
+              <i data-lucide="utensils" class="w-5 h-5 text-orange-500"></i>
+              Alimentação
+            </button>
+
+            <button type="button" onclick="selectExpenseCategory('MEI')" data-cat="MEI" class="cat-btn flex flex-col items-center justify-center gap-1.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-600 text-xs font-bold transition-all">
+              <i data-lucide="badge-check" class="w-5 h-5 text-emerald-600"></i>
+              MEI
+            </button>
+
+            <button type="button" onclick="selectExpenseCategory('Aluguel / Parcela Carro')" data-cat="Aluguel / Parcela Carro" class="cat-btn flex flex-col items-center justify-center gap-1 p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-600 text-[11px] leading-tight font-bold transition-all text-center">
+              <i data-lucide="key-round" class="w-5 h-5 text-indigo-500 shrink-0"></i>
+              <span>Aluguel / Parcela</span>
+            </button>
+
+            <button type="button" onclick="selectExpenseCategory('Outros')" data-cat="Outros" class="cat-btn col-span-3 flex flex-row items-center justify-center gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-600 text-xs font-bold transition-all">
+              <i data-lucide="receipt" class="w-5 h-5 text-purple-500"></i>
+              Pedágio / Seguro / Outros
+            </button>
+          </div>
+          <input type="hidden" id="expenseCategory" value="Combustível" />
+        </div>
+
+        <div>
+          <label for="expenseAmount" class="block text-xs font-bold text-slate-700 mb-1.5">Valor Gasto (R$) *</label>
+          <input
+            type="number"
+            id="expenseAmount"
+            step="0.01"
+            min="0.01"
+            inputmode="decimal"
+            required
+            placeholder="Ex: 100,00"
+            class="w-full bg-slate-50 border border-slate-200 focus:border-red-500 focus:bg-white rounded-2xl px-4 py-3 text-2xl font-black text-red-600 placeholder-slate-400 outline-none tabular-nums"
+          />
+        </div>
+
+        <!-- BLOCO DE CONTROLE COMBUSTÍVEL / KM -->
+        <div id="fuelControlBox" class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
+              <i data-lucide="gauge" class="w-3.5 h-3.5"></i>
+              Controle Combustível / KM
+            </span>
+            <span id="lastFuelRefBadge" class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
+              1º registro de KM
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="fuelOdometerKm" class="block text-xs font-bold text-slate-700 mb-1">KM Atual (Painel)</label>
+              <input
+                type="number"
+                id="fuelOdometerKm"
+                step="0.1"
+                min="0"
+                inputmode="decimal"
+                oninput="updateFuelPreview()"
+                placeholder="Ex: 85420"
+                class="w-full bg-white border border-amber-300 focus:border-amber-500 rounded-xl px-3 py-2.5 text-sm font-black text-slate-900 placeholder-slate-400 outline-none tabular-nums"
+              />
+            </div>
+
+            <div>
+              <label for="fuelLiters" class="block text-xs font-bold text-slate-700 mb-1">Litros Colocados (L)</label>
+              <input
+                type="number"
+                id="fuelLiters"
+                step="0.01"
+                min="0"
+                inputmode="decimal"
+                oninput="updateFuelPreview()"
+                placeholder="Ex: 35,5"
+                class="w-full bg-white border border-amber-300 focus:border-amber-500 rounded-xl px-3 py-2.5 text-sm font-black text-slate-900 placeholder-slate-400 outline-none tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div id="fuelPreviewBanner" class="hidden p-2.5 rounded-xl bg-white border border-amber-300 text-xs text-slate-800 font-semibold leading-snug">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="expenseNote" class="block text-xs font-bold text-slate-700 mb-1.5">Observação (opcional)</label>
+            <input
+              type="text"
+              id="expenseNote"
+              placeholder="Ex: Gasolina Aditivada / GNV"
+              class="w-full bg-slate-50 border border-slate-200 focus:border-red-500 focus:bg-white rounded-2xl px-3.5 py-3 text-sm font-medium text-slate-900 placeholder-slate-400 outline-none"
+            />
+          </div>
+
+          <div>
+            <label for="expenseDate" class="block text-xs font-bold text-slate-700 mb-1.5">Data *</label>
+            <input
+              type="date"
+              id="expenseDate"
+              required
+              class="w-full bg-slate-50 border border-slate-200 focus:border-red-500 focus:bg-white rounded-2xl px-3.5 py-3 text-sm font-bold text-slate-900 outline-none"
+            />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-4 rounded-2xl bg-red-600 hover:bg-red-500 active:scale-[0.99] text-white font-black text-sm shadow-lg shadow-red-500/20 transition-all mt-1">
+          Salvar Gasto
+        </button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- =====================================================================
+       MODAL 3: CONFIRMAÇÃO DE EXCLUSÃO
+       ===================================================================== -->
+  <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm bg-white border border-slate-200 rounded-3xl p-6 text-center shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-base font-black text-slate-900 mb-1">Excluir lançamento?</h3>
+      <p class="text-xs text-slate-500 mb-5">O registro será apagado do seu aparelho e da nuvem.</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="closeDeleteModal()" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+          Cancelar
+        </button>
+        <button type="button" id="confirmDeleteBtn" class="py-3 rounded-xl bg-red-600 hover:bg-red-700 text-xs font-bold text-white">
+          Sim, Excluir
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================================
+       MODAL 4: LOGIN ADMINISTRATIVO (SENHA MESTRA)
+       ===================================================================== -->
+  <div id="adminPinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-xs bg-white border border-slate-200 rounded-3xl p-6 text-center shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-slate-900 text-[#00E65B] flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="lock" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-base font-black text-slate-900 mb-1">Acesso Administrativo</h3>
+      <p class="text-xs text-slate-500 mb-4">Digite a senha mestra para gerenciar motoristas</p>
+      <input
+        type="password"
+        id="adminMasterPinInput"
+        maxlength="6"
+        inputmode="numeric"
+        autocomplete="off"
+        placeholder="••••"
+        onkeypress="if(event.key==='Enter') verifyAdminMasterPin()"
+        class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] rounded-2xl px-4 py-3 text-center text-xl font-black tracking-[0.35em] text-slate-900 outline-none mb-4 tabular-nums"
+      />
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="closeAdminPinModal()" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+          Cancelar
+        </button>
+        <button type="button" onclick="verifyAdminMasterPin()" class="py-3 rounded-xl bg-[#00E65B] hover:bg-[#00D453] text-xs font-black text-slate-950">
+          Entrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- TOAST DE FEEDBACK -->
+  <div id="toastNotification" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900 text-xs font-bold text-white shadow-2xl whitespace-nowrap">
+    <span id="toastDot" class="w-2 h-2 rounded-full bg-[#00E65B]"></span>
+    <span id="toastMessage">Salvo!</span>
+  </div>
+
+
+  <!-- =====================================================================
+       LÓGICA COMPLETA PAYDRIVER (CHAVES ISOLADAS DO PAYFRETE)
+       ===================================================================== -->
+  <script>
+    // IMPORTANTE: Substitua pela URL do novo Google Apps Script exclusivo do PayDriver
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby7snlAf-VJAc9M3fgnXQhqP2ezTUOKP4t5NMWKhAWjpmSeuGh7-gALYpOWjKUxnhNR/exec";
+    const ADMIN_WHATSAPP = "5551992743197";
+    const ADMIN_MASTER_PIN = "1992";
+
+    // Chaves Pix (você pode gerar novas com descrição "Ativacao PayDriver" e "Mensalidade PayDriver" se desejar)
+    const PIX_ATIVACAO_KEY = "00020126650014BR.GOV.BCB.PIX0122scherer1992@icloud.com0217Ativacao PayFrete520400005303986540519.905802BR5916CRISTIAN SCHERER6009SAO PAULO622605222BJnyTCe1r4kIO1yiGn91F63043F9A";
+    const PIX_MENSALIDADE_KEY = "00020126680014BR.GOV.BCB.PIX0122scherer1992@icloud.com0220Mensalidade PayFrete52040000530398654049.905802BR5916CRISTIAN SCHERER6009SAO PAULO622605224tN8hVskbJPfUJBM61iVxV6304CB2A";
+
+    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+    // Chaves de armazenamento isoladas para não conflitar com o PayFrete
+    const SESSION_KEY = 'paydriver_cloud_session_v1';
+    const LOCAL_DRIVERS_KEY = 'paydriver_local_drivers_v1';
+    const LAST_PLATE_KEY = 'paydriver_last_valid_plate_v1';
+
+    let currentDriver = null;
+    let transactions = [];
+    let routePresets = [];
+    let pendingQueue = [];
+    let currentFilter = 'daily';
+    let currentPixMode = 'activation';
+    let itemToDeleteId = null;
+    let adminDriversList = [];
+    let logoClickCount = 0;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      setupAdminLogoTrigger();
+      sanitizeLoginPlateField();
+
+      requestAnimationFrame(() => {
+        const bar = document.getElementById('splashProgress');
+        if (bar) bar.style.width = '100%';
+      });
+
+      setTimeout(() => {
+        const splash = document.getElementById('splashScreen');
+        splash.classList.add('opacity-0');
+        setTimeout(() => {
+          splash.classList.add('hidden');
+          if (window.location.search.includes('admin=true') || window.location.hash === '#admin') {
+            showAuthScreen();
+            openAdminPinModal();
+          } else {
+            checkExistingSession();
+          }
+        }, 250);
+      }, 2000);
+    });
+
+    function sanitizeLoginPlateField() {
+      const loginPlateEl = document.getElementById('loginPlate');
+      if (!loginPlateEl) return;
+
+      const savedPlate = localStorage.getItem(LAST_PLATE_KEY) || '';
+
+      const fixField = () => {
+        const val = loginPlateEl.value.trim();
+        if (val && (val.includes(' ') || !/^[A-Za-z]{3}-?[A-Za-z0-9]{0,4}$/.test(val))) {
+          loginPlateEl.value = savedPlate;
+        } else if (!val && savedPlate) {
+          loginPlateEl.value = savedPlate;
+        }
+      };
+
+      setTimeout(fixField, 100);
+      setTimeout(fixField, 500);
+    }
+
+    function setupAdminLogoTrigger() {
+      ['authLogoTrigger', 'authLogoFallback'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('click', () => {
+          logoClickCount++;
+          if (logoClickCount >= 3) {
+            logoClickCount = 0;
+            openAdminPinModal();
+          }
+          setTimeout(() => { logoClickCount = 0; }, 1500);
+        });
+      });
+    }
+
+    function checkExistingSession() {
+      try {
+        const rawSession = localStorage.getItem(SESSION_KEY);
+        if (!rawSession) {
+          showAuthScreen();
+          return;
+        }
+        currentDriver = JSON.parse(rawSession);
+        loadLocalCache(currentDriver.plate);
+        evaluateSubscriptionAndRoute();
+        syncWithCloud(false);
+      } catch (e) {
+        showAuthScreen();
+      }
+    }
+
+    function evaluateSubscriptionAndRoute() {
+      const now = Date.now();
+      if (!currentDriver.lastPaidAt || currentDriver.lastPaidAt === 0) {
+        showPixScreen('activation');
+        return;
+      }
+      if ((now - currentDriver.lastPaidAt) >= THIRTY_DAYS_MS) {
+        showPixScreen('renewal');
+        return;
+      }
+      showAppScreen();
+    }
+
+    function getLocalDriversMap() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_DRIVERS_KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveLocalDriverRecord(driverObj) {
+      if (!driverObj || !driverObj.plate) return;
+      const map = getLocalDriversMap();
+      const existing = map[driverObj.plate] || {};
+      map[driverObj.plate] = { ...existing, ...driverObj };
+      localStorage.setItem(LOCAL_DRIVERS_KEY, JSON.stringify(map));
+    }
+
+    async function callCloud(payload) {
+      const response = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        throw new Error("Falha de conexão com o servidor.");
+      }
+      return await response.json();
+    }
+
+    function showAuthScreen() {
+      document.getElementById('authScreen').classList.remove('hidden');
+      document.getElementById('authScreen').classList.add('flex');
+      document.getElementById('pixScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('adminScreen').classList.add('hidden');
+      sanitizeLoginPlateField();
+      lucide.createIcons();
+    }
+
+    function showPixScreen(mode) {
+      currentPixMode = mode;
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('adminScreen').classList.add('hidden');
+      document.getElementById('pixScreen').classList.remove('hidden');
+      document.getElementById('pixScreen').classList.add('flex');
+
+      const badge = document.getElementById('pixBadgeType');
+      const title = document.getElementById('pixTitle');
+      const subtitle = document.getElementById('pixSubtitle');
+      const amount = document.getElementById('pixAmountDisplay');
+      const summary = document.getElementById('pixDriverSummary');
+      const keyBox = document.getElementById('pixKeyBox');
+
+      summary.textContent = `Motorista: ${currentDriver.name} • Placa: ${currentDriver.plate}`;
+
+      if (mode === 'activation') {
+        badge.textContent = 'Ativação Inicial';
+        title.textContent = 'Ativação PayDriver - R$ 19,90';
+        subtitle.textContent = '1º Copie a chave Pix e pague no seu banco. 2º Envie o comprovante no WhatsApp para liberar o sistema na hora.';
+        amount.textContent = 'R$ 19,90';
+        keyBox.value = PIX_ATIVACAO_KEY;
+      } else {
+        badge.textContent = 'Renovação Mensal (30 dias)';
+        title.textContent = 'Mensalidade R$ 9,90 via Pix';
+        subtitle.textContent = 'Seu período de 30 dias venceu. Faça o Pix de R$ 9,90 e envie o comprovante no WhatsApp para renovar.';
+        amount.textContent = 'R$ 9,90';
+        keyBox.value = PIX_MENSALIDADE_KEY;
+      }
+
+      lucide.createIcons();
+    }
+
+    function showAppScreen() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('pixScreen').classList.add('hidden');
+      document.getElementById('adminScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      document.getElementById('appScreen').classList.add('flex');
+
+      document.getElementById('plateBadge').textContent = currentDriver.plate;
+
+      const elapsed = Date.now() - currentDriver.lastPaidAt;
+      const daysLeft = Math.max(1, Math.ceil((THIRTY_DAYS_MS - elapsed) / (24 * 60 * 60 * 1000)));
+      document.getElementById('daysRemainingBadge').textContent = `${daysLeft}d ativos`;
+
+      setDefaultDates();
+      renderPresets();
+      renderApp();
+      lucide.createIcons();
+    }
+
+    function switchAuthTab(tab) {
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      const tabLoginBtn = document.getElementById('tabLoginBtn');
+      const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+      document.getElementById('authErrorBox').classList.add('hidden');
+
+      if (tab === 'login') {
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+        tabLoginBtn.className = 'py-2.5 rounded-xl text-xs font-extrabold transition-all bg-white text-slate-900 shadow-sm border border-slate-200/60';
+        tabRegisterBtn.className = 'py-2.5 rounded-xl text-xs font-bold transition-all text-slate-500 hover:text-slate-900';
+        sanitizeLoginPlateField();
+      } else {
+        loginForm.classList.add('hidden');
+        registerForm.classList.remove('hidden');
+        tabRegisterBtn.className = 'py-2.5 rounded-xl text-xs font-extrabold transition-all bg-white text-slate-900 shadow-sm border border-slate-200/60';
+        tabLoginBtn.className = 'py-2.5 rounded-xl text-xs font-bold transition-all text-slate-500 hover:text-slate-900';
+      }
+    }
+
+    async function handleRegister(event) {
+      event.preventDefault();
+      document.getElementById('authErrorBox').classList.add('hidden');
+
+      const name = document.getElementById('regName').value.trim();
+      const plateFormatted = document.getElementById('regPlate').value.trim().toUpperCase();
+      const plate = normalizePlate(plateFormatted);
+      const pin = document.getElementById('regPin').value.trim();
+      const phone = document.getElementById('regPhone').value.replace(/\D/g, '');
+      const btn = document.getElementById('registerBtn');
+
+      if (plate.length < 7) return showAuthError('Digite uma placa válida (ex: ABC-1D23).');
+      if (!/^\d{4}$/.test(pin)) return showAuthError('A senha deve ter exatamente 4 números.');
+      if (phone.length < 10) return showAuthError('Digite o telefone completo com DDD.');
+
+      localStorage.setItem(LAST_PLATE_KEY, plateFormatted);
+
+      const origHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Criando cadastro...</span>`;
+      lucide.createIcons();
+
+      const defaultPresets = [
+        { id: 'p1', name: 'Fechamento Uber', amount: 220, km: 140 },
+        { id: 'p2', name: 'Fechamento 99', amount: 150, km: 95 },
+        { id: 'p3', name: 'Corrida Particular', amount: 60, km: 25 }
+      ];
+
+      try {
+        const res = await callCloud({ action: 'register', name, plate, phone, pin });
+        if (!res.ok) {
+          showAuthError(res.error || 'Erro ao cadastrar.');
+          btn.disabled = false;
+          btn.innerHTML = origHTML;
+          lucide.createIcons();
+          return;
+        }
+
+        currentDriver = { ...res.driver, pin, phone, pendingRegistration: false };
+        transactions = [];
+        routePresets = defaultPresets;
+
+        saveLocalDriverRecord(currentDriver);
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentDriver));
+        saveLocalCache(plate);
+
+        btn.disabled = false;
+        btn.innerHTML = origHTML;
+        showPixScreen('activation');
+      } catch (err) {
+        const localMap = getLocalDriversMap();
+        if (localMap[plate]) {
+          showAuthError('Esta placa já está cadastrada neste aparelho. Use a aba "Já tenho cadastro".');
+          btn.disabled = false;
+          btn.innerHTML = origHTML;
+          lucide.createIcons();
+          return;
+        }
+
+        currentDriver = {
+          name,
+          plate,
+          phone,
+          pin,
+          lastPaidAt: 0,
+          activatedAt: 0,
+          pendingRegistration: true
+        };
+        transactions = [];
+        routePresets = defaultPresets;
+
+        saveLocalDriverRecord(currentDriver);
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentDriver));
+        saveLocalCache(plate);
+
+        btn.disabled = false;
+        btn.innerHTML = origHTML;
+        showPixScreen('activation');
+        showToast('Cadastro salvo no aparelho! Sincronizará com a nuvem depois.', 'neutral');
+      }
+    }
+
+    async function handleLogin(event) {
+      event.preventDefault();
+      document.getElementById('authErrorBox').classList.add('hidden');
+
+      const plateFormatted = document.getElementById('loginPlate').value.trim().toUpperCase();
+      const plate = normalizePlate(plateFormatted);
+      const pin = document.getElementById('loginPin').value.trim();
+      const btn = document.getElementById('loginBtn');
+
+      if (plate.length < 7) {
+        return showAuthError('Digite uma placa válida no campo Placa do Veículo.');
+      }
+
+      localStorage.setItem(LAST_PLATE_KEY, plateFormatted);
+
+      const origHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Acessando...</span>`;
+      lucide.createIcons();
+
+      try {
+        const res = await callCloud({ action: 'login', plate, pin });
+        if (!res.ok) {
+          showAuthError(res.error || 'Placa ou senha inválidos.');
+          btn.disabled = false;
+          btn.innerHTML = origHTML;
+          lucide.createIcons();
+          return;
+        }
+
+        currentDriver = { ...res.driver, pin, pendingRegistration: false };
+        transactions = res.transactions || [];
+        routePresets = res.presets || [];
+        pendingQueue = [];
+
+        saveLocalDriverRecord(currentDriver);
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentDriver));
+        saveLocalCache(plate);
+
+        btn.disabled = false;
+        btn.innerHTML = origHTML;
+        evaluateSubscriptionAndRoute();
+      } catch (err) {
+        const localMap = getLocalDriversMap();
+        const localDriver = localMap[plate];
+
+        btn.disabled = false;
+        btn.innerHTML = origHTML;
+        lucide.createIcons();
+
+        if (!localDriver) {
+          showAuthError('Sem conexão com a nuvem no momento e esta placa ainda não foi salva neste aparelho.');
+          return;
+        }
+
+        if (String(localDriver.pin) !== String(pin)) {
+          showAuthError('Senha incorreta para esta placa.');
+          return;
+        }
+
+        currentDriver = localDriver;
+        loadLocalCache(plate);
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentDriver));
+        evaluateSubscriptionAndRoute();
+        showToast('Conectado no modo offline do aparelho.', 'neutral');
+      }
+    }
+
+    // =========================================================================
+    // PAINEL ADMINISTRATIVO
+    // =========================================================================
+    function openAdminPinModal() {
+      const modal = document.getElementById('adminPinModal');
+      const input = document.getElementById('adminMasterPinInput');
+      input.value = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 100);
+      lucide.createIcons();
+    }
+
+    function closeAdminPinModal() {
+      const modal = document.getElementById('adminPinModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function verifyAdminMasterPin() {
+      const pin = document.getElementById('adminMasterPinInput').value.trim();
+      if (pin === ADMIN_MASTER_PIN) {
+        closeAdminPinModal();
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('pixScreen').classList.add('hidden');
+        document.getElementById('appScreen').classList.add('hidden');
+        document.getElementById('adminScreen').classList.remove('hidden');
+        document.getElementById('adminScreen').classList.add('flex');
+        loadAdminDrivers(false);
+        lucide.createIcons();
+      } else {
+        showToast('Senha mestra incorreta!', 'error');
+      }
+    }
+
+    function exitAdminPanel() {
+      document.getElementById('adminScreen').classList.add('hidden');
+      showAuthScreen();
+    }
+
+    async function loadAdminDrivers(manual = false) {
+      try {
+        const res = await callCloud({ action: 'adminList', pin: ADMIN_MASTER_PIN });
+        if (res && res.ok && Array.isArray(res.drivers)) {
+          adminDriversList = res.drivers;
+          if (manual) showToast('Lista atualizada da nuvem!', 'success');
+        } else {
+          throw new Error();
+        }
+      } catch (e) {
+        const localMap = getLocalDriversMap();
+        adminDriversList = Object.values(localMap);
+        if (manual) showToast('Exibindo cadastros locais do aparelho.', 'neutral');
+      }
+      renderAdminDriversList();
+    }
+
+    function renderAdminDriversList() {
+      const search = (document.getElementById('adminSearchInput')?.value || '').toLowerCase();
+      const now = Date.now();
+
+      let total = adminDriversList.length;
+      let activeCount = 0;
+      let pendingCount = 0;
+      let blockedCount = 0;
+
+      adminDriversList.forEach(d => {
+        if (d.blocked) blockedCount++;
+        else if (d.lastPaidAt && (now - Number(d.lastPaidAt)) < THIRTY_DAYS_MS) activeCount++;
+        else pendingCount++;
+      });
+
+      document.getElementById('adminStatTotal').textContent = total;
+      document.getElementById('adminStatActive').textContent = activeCount;
+      document.getElementById('adminStatPending').textContent = pendingCount;
+      document.getElementById('adminStatBlocked').textContent = blockedCount;
+
+      const filtered = adminDriversList.filter(d =>
+        String(d.name || '').toLowerCase().includes(search) ||
+        String(d.plate || '').toLowerCase().includes(search) ||
+        String(d.phone || '').includes(search)
+      );
+
+      const container = document.getElementById('adminDriversList');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500">Nenhum motorista encontrado.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(d => {
+        const isBlocked = Boolean(d.blocked);
+        const isActive = !isBlocked && d.lastPaidAt && (now - Number(d.lastPaidAt)) < THIRTY_DAYS_MS;
+
+        let badgeHTML = `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">PENDENTE</span>`;
+        if (isBlocked) badgeHTML = `<span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-extrabold">BLOQUEADO</span>`;
+        else if (isActive) {
+          const daysLeft = Math.max(1, Math.ceil((THIRTY_DAYS_MS - (now - Number(d.lastPaidAt))) / (24 * 60 * 60 * 1000)));
+          badgeHTML = `<span class="px-2.5 py-0.5 rounded-full bg-[#E8FFF0] text-[#008A36] text-[10px] font-extrabold">ATIVO (${daysLeft}d)</span>`;
+        }
+
+        const cleanPhone = String(d.phone || '').replace(/\D/g, '');
+        const waLink = cleanPhone
+          ? `https://wa.me/55${cleanPhone}?text=${encodeURIComponent(`Olá ${d.name}, sobre seu cadastro da placa ${d.plate} no PayDriver:`)}`
+          : '#';
+
+        return `
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-sm font-black text-slate-900 tracking-wider uppercase">${escapeHTML(d.plate)}</span>
+              ${badgeHTML}
+            </div>
+            <p class="text-xs font-bold text-slate-700">${escapeHTML(d.name)}</p>
+            <p class="text-[11px] text-slate-400 mb-3">Tel: ${escapeHTML(d.phone || 'Não informado')}</p>
+            <div class="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onclick="adminUpdateDriver('${escapeHTML(d.plate)}', 'activate30')"
+                class="py-2 px-2 rounded-xl bg-[#00E65B] hover:bg-[#00D453] text-slate-950 text-[11px] font-black transition-all"
+              >
+                Liberar 30d
+              </button>
+              <button
+                type="button"
+                onclick="adminUpdateDriver('${escapeHTML(d.plate)}', '${isBlocked ? 'unblock' : 'block'}')"
+                class="py-2 px-2 rounded-xl ${isBlocked ? 'bg-slate-800 text-white' : 'bg-red-50 text-red-600 border border-red-200'} text-[11px] font-extrabold transition-all"
+              >
+                ${isBlocked ? 'Desbloquear' : 'Bloquear'}
+              </button>
+              <a
+                href="${waLink}"
+                target="_blank"
+                class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-extrabold text-center transition-all"
+              >
+                WhatsApp
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    async function adminUpdateDriver(plate, actionType) {
+      const now = Date.now();
+      const localMap = getLocalDriversMap();
+
+      if (localMap[plate]) {
+        if (actionType === 'activate30') {
+          localMap[plate].lastPaidAt = now;
+          localMap[plate].blocked = false;
+        } else if (actionType === 'block') {
+          localMap[plate].blocked = true;
+        } else if (actionType === 'unblock') {
+          localMap[plate].blocked = false;
+        }
+        localStorage.setItem(LOCAL_DRIVERS_KEY, JSON.stringify(localMap));
+      }
+
+      const idx = adminDriversList.findIndex(d => d.plate === plate);
+      if (idx > -1) {
+        if (actionType === 'activate30') {
+          adminDriversList[idx].lastPaidAt = now;
+          adminDriversList[idx].blocked = false;
+        } else if (actionType === 'block') {
+          adminDriversList[idx].blocked = true;
+        } else if (actionType === 'unblock') {
+          adminDriversList[idx].blocked = false;
+        }
+        renderAdminDriversList();
+      }
+
+      try {
+        await callCloud({
+          action: 'adminUpdate',
+          pin: ADMIN_MASTER_PIN,
+          plate,
+          operation: actionType
+        });
+        showToast('Status atualizado na nuvem!', 'success');
+      } catch (e) {
+        showToast('Atualizado localmente.', 'neutral');
+      }
+    }
+
+    function copyPixCode() {
+      const key = document.getElementById('pixKeyBox').value;
+      navigator.clipboard.writeText(key).then(() => {
+        showToast('Chave Pix copiada! Cole no app do seu banco.', 'success');
+      }).catch(() => {
+        const box = document.getElementById('pixKeyBox');
+        box.select();
+        document.execCommand('copy');
+        showToast('Chave Pix copiada!', 'success');
+      });
+    }
+
+    async function sendReceiptAndActivate() {
+      const btn = document.getElementById('confirmPixBtn');
+      const origHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Abrindo WhatsApp e Liberando...</span>`;
+      lucide.createIcons();
+
+      const tipoPagamento = currentPixMode === 'activation'
+        ? 'Ativação PayDriver (R$ 19,90)'
+        : 'Renovação Mensal PayDriver (R$ 9,90)';
+
+      const msgWhatsApp =
+        `Olá! Segue meu comprovante Pix do *PayDriver* 🚘✅\n\n` +
+        `👤 *Motorista:* ${currentDriver.name}\n` +
+        `🚘 *Placa:* ${currentDriver.plate}\n` +
+        `💳 *Plano:* ${tipoPagamento}\n\n` +
+        `_(Anexando o comprovante abaixo)_`;
+
+      const whatsappUrl = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(msgWhatsApp)}`;
+
+      window.open(whatsappUrl, '_blank');
+
+      try {
+        if (currentDriver.pendingRegistration) {
+          await callCloud({
+            action: 'register',
+            name: currentDriver.name,
+            plate: currentDriver.plate,
+            phone: currentDriver.phone || '',
+            pin: currentDriver.pin || '0000'
+          });
+          currentDriver.pendingRegistration = false;
+        }
+
+        const res = await callCloud({
+          action: 'confirmPayment',
+          plate: currentDriver.plate,
+          mode: currentPixMode
+        });
+
+        if (res.ok) {
+          currentDriver.lastPaidAt = res.lastPaidAt;
+          currentDriver.activatedAt = res.activatedAt;
+          currentDriver.pendingPaymentSync = null;
+          transactions = res.transactions || transactions;
+          routePresets = res.presets || routePresets;
+          saveLocalDriverRecord(currentDriver);
+          localStorage.setItem(SESSION_KEY, JSON.stringify(currentDriver));
+          saveLocalCache(currentDriver.plate);
+          showAppScreen();
+          showToast('Comprovante enviado e acesso liberado por 30 dias!', 'success');
+        } else {
+          throw new Error(res.error || 'Erro ao confirmar.');
+        }
+      } catch (e) {
+        const now = Date.now();
+        currentDriver.lastPaidAt = now;
+        if (!currentDriver.activatedAt) currentDriver.activatedAt = now;
+        currentDriver.pendingPaymentSync = currentPixMode;
+
+        saveLocalDriverRecord(currentDriver);
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentDriver));
+        saveLocalCache(currentDriver.plate);
+        showAppScreen();
+        showToast('Comprovante enviado e acesso liberado por 30 dias!', 'success');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHTML;
+        lucide.createIcons();
+      }
+    }
+
+    function logoutDriver() {
+      localStorage.removeItem(SESSION_KEY);
+      currentDriver = null;
+      transactions = [];
+      routePresets = [];
+      document.getElementById('loginPin').value = '';
+      showAuthScreen();
+    }
+
+    function showAuthError(msg) {
+      const box = document.getElementById('authErrorBox');
+      document.getElementById('authErrorText').textContent = msg;
+      box.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function saveLocalCache(plate) {
+      localStorage.setItem(`paydriver_cache_${plate}`, JSON.stringify({
+        transactions,
+        routePresets,
+        pendingQueue
+      }));
+    }
+
+    function loadLocalCache(plate) {
+      try {
+        const raw = localStorage.getItem(`paydriver_cache_${plate}`);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          transactions = parsed.transactions || [];
+          routePresets = parsed.routePresets || [];
+          pendingQueue = parsed.pendingQueue || [];
+        }
+      } catch (e) {
+        transactions = [];
+        routePresets = [];
+        pendingQueue = [];
+      }
+    }
+
+    async function syncWithCloud(manual = false) {
+      if (!currentDriver) return;
+      setSyncStatus('syncing', 'Sincronizando');
+
+      try {
+        if (currentDriver.pendingRegistration) {
+          await callCloud({
+            action: 'register',
+            name: currentDriver.name,
+            plate: currentDriver.plate,
+            phone: currentDriver.phone || '',
+            pin: currentDriver.pin || '0000'
+          });
+          currentDriver.pendingRegistration = false;
+          saveLocalDriverRecord(currentDriver);
+          localStorage.setItem(SESSION_KEY, JSON.stringify(currentDriver));
+        }
+
+        if (currentDriver.pendingPaymentSync) {
+          await callCloud({
+            action: 'confirmPayment',
+            plate: currentDriver.plate,
+            mode: currentDriver.pendingPaymentSync
+          });
+          currentDriver.pendingPaymentSync = null;
+          saveLocalDriverRecord(currentDriver);
+          localStorage.setItem(SESSION_KEY, JSON.stringify(currentDriver));
+        }
+
+        if (pendingQueue.length > 0) {
+          const copy = [...pendingQueue];
+          for (const task of copy) {
+            await callCloud(task);
+            pendingQueue.shift();
+          }
+          saveLocalCache(currentDriver.plate);
+        }
+
+        const res = await callCloud({
+          action: 'syncData',
+          plate: currentDriver.plate
+        });
+
+        if (res.blocked) {
+          showToast('Acesso suspenso pela administração.', 'error');
+          logoutDriver();
+          return;
+        }
+
+        if (res.ok) {
+          transactions = res.transactions || [];
+          routePresets = res.presets || [];
+          if (res.lastPaidAt) {
+            currentDriver.lastPaidAt = res.lastPaidAt;
+            saveLocalDriverRecord(currentDriver);
+            localStorage.setItem(SESSION_KEY, JSON.stringify(currentDriver));
+          }
+          saveLocalCache(currentDriver.plate);
+          renderPresets();
+          renderApp();
+          setSyncStatus('synced', 'Nuvem OK');
+          if (manual) showToast('Sincronizado com o Google Drive!', 'success');
+        }
+      } catch (e) {
+        setSyncStatus('offline', 'Offline');
+        if (manual) showToast('Sem sinal com a nuvem. Seus dados estão seguros no aparelho.', 'neutral');
+      }
+    }
+
+    async function pushCloudTask(payload) {
+      if (!currentDriver) return;
+      setSyncStatus('syncing', 'Salvando');
+      try {
+        const res = await callCloud(payload);
+        if (res && res.ok) {
+          setSyncStatus('synced', 'Nuvem OK');
+        } else {
+          throw new Error();
+        }
+      } catch (e) {
+        pendingQueue.push(payload);
+        saveLocalCache(currentDriver.plate);
+        setSyncStatus('offline', 'Salvo Local');
+      }
+    }
+
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncText');
+      const icon = document.getElementById('syncIcon');
+      if (!dot || !label) return;
+
+      label.textContent = text;
+      icon.classList.remove('animate-spin');
+
+      if (state === 'synced') dot.className = 'w-2 h-2 rounded-full bg-[#00E65B]';
+      else if (state === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        icon.classList.add('animate-spin');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+      }
+    }
+
+    function renderPresets() {
+      const container = document.getElementById('presetButtonsContainer');
+      if (!container) return;
+
+      if (routePresets.length === 0) {
+        container.innerHTML = `<p class="text-[11px] text-slate-400">Nenhum atalho criado. Clique em "+ Criar Atalho".</p>`;
+        return;
+      }
+
+      container.innerHTML = routePresets.map(p => `
+        <div class="inline-flex items-center rounded-xl bg-white border border-slate-200 hover:border-[#00C850] transition-all overflow-hidden">
+          <button
+            type="button"
+            onclick="applyPreset('${p.id}')"
+            class="px-3 py-2 text-left flex items-center gap-2 hover:bg-[#E8FFF0] transition-colors"
+          >
+            <span class="text-xs font-bold text-slate-800">${escapeHTML(p.name)}</span>
+            <span class="text-xs font-black text-[#009E3E] tabular-nums">${formatBRL(p.amount)}</span>
+          </button>
+          <button
+            type="button"
+            onclick="deletePreset('${p.id}')"
+            title="Remover favorita"
+            class="px-2 py-2 text-slate-400 hover:text-red-500 border-l border-slate-100"
+          >
+            <i data-lucide="x" class="w-3 h-3"></i>
+          </button>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function applyPreset(presetId) {
+      const preset = routePresets.find(p => p.id === presetId);
+      if (!preset) return;
+      document.getElementById('routeAmount').value = preset.amount;
+      document.getElementById('routeDesc').value = preset.name;
+      if (preset.km > 0) document.getElementById('routeKm').value = preset.km;
+      showToast(`"${preset.name}" preenchido!`, 'success');
+    }
+
+    function togglePresetCreator() {
+      document.getElementById('presetCreatorBox').classList.toggle('hidden');
+    }
+
+    function handleCreatePreset() {
+      const name = document.getElementById('newPresetName').value.trim();
+      const amount = parseFloat(document.getElementById('newPresetAmount').value);
+      const km = parseFloat(document.getElementById('newPresetKm').value) || 0;
+
+      if (!name || !amount || amount <= 0) {
+        showToast('Informe o nome e o valor do atalho.', 'error');
+        return;
+      }
+
+      const newPreset = { id: 'p_' + Date.now(), name, amount, km };
+      routePresets.push(newPreset);
+      saveLocalCache(currentDriver.plate);
+      renderPresets();
+      applyPreset(newPreset.id);
+
+      document.getElementById('newPresetName').value = '';
+      document.getElementById('newPresetAmount').value = '';
+      document.getElementById('newPresetKm').value = '';
+      togglePresetCreator();
+
+      pushCloudTask({
+        action: 'savePreset',
+        plate: currentDriver.plate,
+        preset: newPreset
+      });
+    }
+
+    function deletePreset(presetId) {
+      routePresets = routePresets.filter(p => p.id !== presetId);
+      saveLocalCache(currentDriver.plate);
+      renderPresets();
+
+      pushCloudTask({
+        action: 'deletePreset',
+        plate: currentDriver.plate,
+        id: presetId
+      });
+    }
+
+    function handleSaveRoute(event) {
+      event.preventDefault();
+      const amount = parseFloat(document.getElementById('routeAmount').value);
+      const desc = document.getElementById('routeDesc').value.trim();
+      const km = parseFloat(document.getElementById('routeKm').value) || 0;
+      const date = document.getElementById('routeDate').value;
+
+      if (!amount || amount <= 0 || !desc || !date) return;
+
+      const tx = {
+        id: 'tx_' + Date.now(),
+        type: 'route',
+        amount,
+        description: desc,
+        category: 'Corrida / App',
+        km,
+        date,
+        createdAt: Date.now()
+      };
+
+      transactions.unshift(tx);
+      saveLocalCache(currentDriver.plate);
+      closeModal('route');
+      renderApp();
+      showToast(`Ganho de ${formatBRL(amount)} salvo!`, 'success');
+
+      pushCloudTask({
+        action: 'addTransaction',
+        plate: currentDriver.plate,
+        transaction: tx
+      });
+    }
+
+    // =========================================================================
+    // CONTROLE DE COMBUSTÍVEL / KM
+    // =========================================================================
+    function getLastFuelingRecord() {
+      const fuelings = transactions
+        .filter(t => t.type === 'expense' && t.category === 'Combustível' && Number(t.odometerKm) > 0)
+        .sort((a, b) => {
+          if (b.date !== a.date) return b.date.localeCompare(a.date);
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+      return fuelings.length > 0 ? fuelings[0] : null;
+    }
+
+    function prepareFuelModalState() {
+      const lastFuel = getLastFuelingRecord();
+      const refBadge = document.getElementById('lastFuelRefBadge');
+      const previewBanner = document.getElementById('fuelPreviewBanner');
+      if (!refBadge) return;
+
+      if (lastFuel) {
+        const lastKmFmt = Number(lastFuel.odometerKm).toLocaleString('pt-BR');
+        const lastLitersText = Number(lastFuel.liters) > 0 ? ` (${Number(lastFuel.liters).toLocaleString('pt-BR')}L)` : '';
+        refBadge.textContent = `Último: ${lastKmFmt} km${lastLitersText}`;
+      } else {
+        refBadge.textContent = '1º registro de KM';
+      }
+      if (previewBanner) previewBanner.classList.add('hidden');
+    }
+
+    function updateFuelPreview() {
+      const currentOdo = parseFloat(document.getElementById('fuelOdometerKm')?.value);
+      const previewBanner = document.getElementById('fuelPreviewBanner');
+      if (!previewBanner) return;
+
+      const lastFuel = getLastFuelingRecord();
+      if (!lastFuel || !currentOdo || currentOdo <= Number(lastFuel.odometerKm)) {
+        previewBanner.classList.add('hidden');
+        return;
+      }
+
+      const kmDriven = Number((currentOdo - Number(lastFuel.odometerKm)).toFixed(1));
+      const prevLiters = Number(lastFuel.liters || 0);
+
+      if (prevLiters > 0) {
+        const avgKmPerLiter = (kmDriven / prevLiters).toFixed(2).replace('.', ',');
+        previewBanner.innerHTML =
+          `🛣️ Você rodou <strong class="text-slate-950">${kmDriven.toLocaleString('pt-BR')} km</strong> com os ` +
+          `<strong class="text-slate-950">${prevLiters.toLocaleString('pt-BR')}L</strong> do abastecimento anterior ` +
+          `(<span class="text-[#008A36] font-black">${avgKmPerLiter} km/L</span>).`;
+      } else {
+        previewBanner.innerHTML =
+          `🛣️ Você rodou <strong class="text-slate-950">${kmDriven.toLocaleString('pt-BR')} km</strong> desde o último abastecimento (${Number(lastFuel.odometerKm).toLocaleString('pt-BR')} km).`;
+      }
+
+      previewBanner.classList.remove('hidden');
+    }
+
+    function openFuelExpenseModal() {
+      openModal('expense');
+      selectExpenseCategory('Combustível');
+    }
+
+    function handleSaveExpense(event) {
+      event.preventDefault();
+      const amount = parseFloat(document.getElementById('expenseAmount').value);
+      const category = document.getElementById('expenseCategory').value;
+      const note = document.getElementById('expenseNote').value.trim();
+      const date = document.getElementById('expenseDate').value;
+
+      if (!amount || amount <= 0 || !date) return;
+
+      let odometerKm = 0;
+      let liters = 0;
+      let kmDrivenSinceLast = 0;
+      let kmPerLiter = 0;
+      let finalDescription = note || category;
+
+      if (category === 'Combustível') {
+        odometerKm = parseFloat(document.getElementById('fuelOdometerKm').value) || 0;
+        liters = parseFloat(document.getElementById('fuelLiters').value) || 0;
+
+        const lastFuel = getLastFuelingRecord();
+        if (lastFuel && odometerKm > Number(lastFuel.odometerKm)) {
+          kmDrivenSinceLast = Number((odometerKm - Number(lastFuel.odometerKm)).toFixed(1));
+          const prevLiters = Number(lastFuel.liters || 0);
+          if (prevLiters > 0) {
+            kmPerLiter = Number((kmDrivenSinceLast / prevLiters).toFixed(2));
+          }
+        }
+
+        if (!note) {
+          const parts = ['Combustível'];
+          if (liters > 0) parts.push(`${liters.toLocaleString('pt-BR')}L`);
+          if (odometerKm > 0) parts.push(`KM ${odometerKm.toLocaleString('pt-BR')}`);
+          finalDescription = parts.join(' • ');
+        }
+      }
+
+      const tx = {
+        id: 'tx_' + Date.now(),
+        type: 'expense',
+        amount,
+        description: finalDescription,
+        category,
+        km: kmDrivenSinceLast,
+        odometerKm,
+        liters,
+        kmPerLiter,
+        date,
+        createdAt: Date.now()
+      };
+
+      transactions.unshift(tx);
+      saveLocalCache(currentDriver.plate);
+      closeModal('expense');
+      renderApp();
+
+      if (category === 'Combustível' && kmDrivenSinceLast > 0) {
+        const avgMsg = kmPerLiter > 0 ? ` (${String(kmPerLiter).replace('.', ',')} km/L)` : '';
+        showToast(`Abastecimento salvo! Rodou ${kmDrivenSinceLast} km${avgMsg}.`, 'success');
+      } else {
+        showToast(`Gasto de ${formatBRL(amount)} salvo!`, 'error');
+      }
+
+      pushCloudTask({
+        action: 'addTransaction',
+        plate: currentDriver.plate,
+        transaction: tx
+      });
+    }
+
+    function requestDelete(id) {
+      itemToDeleteId = id;
+      const modal = document.getElementById('deleteConfirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      document.getElementById('confirmDeleteBtn').onclick = () => {
+        const deletedId = itemToDeleteId;
+        transactions = transactions.filter(t => t.id !== deletedId);
+        saveLocalCache(currentDriver.plate);
+        closeDeleteModal();
+        renderApp();
+        showToast('Lançamento excluído.', 'neutral');
+
+        pushCloudTask({
+          action: 'deleteTransaction',
+          plate: currentDriver.plate,
+          id: deletedId
+        });
+      };
+    }
+
+    function closeDeleteModal() {
+      itemToDeleteId = null;
+      const modal = document.getElementById('deleteConfirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setPeriodFilter(period) {
+      currentFilter = period;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('bg-[#00E65B]', 'text-slate-950', 'font-extrabold', 'shadow-sm');
+        btn.classList.add('text-slate-600', 'font-bold');
+      });
+      const activeBtn = document.getElementById(`filter-${period}`);
+      activeBtn.classList.remove('text-slate-600', 'font-bold');
+      activeBtn.classList.add('bg-[#00E65B]', 'text-slate-950', 'font-extrabold', 'shadow-sm');
+
+      const labels = {
+        daily: 'Diário (Hoje)',
+        weekly: 'Semanal (Últimos 7 dias)',
+        biweekly: 'Quinzenal (Últimos 15 dias)',
+        monthly: 'Mensal (Este Mês)',
+        semiannual: 'Semestral (6 Meses)',
+        annual: 'Anual (Este Ano)'
+      };
+      document.getElementById('filteredPeriodBadge').textContent = labels[period];
+      renderApp();
+    }
+
+    function getFilteredTransactions() {
+      const todayStr = getTodayString();
+      const todayDate = new Date(todayStr + 'T00:00:00');
+
+      return transactions.filter(item => {
+        if (currentFilter === 'daily') return item.date === todayStr;
+
+        const itemDate = new Date(item.date + 'T00:00:00');
+        const diffDays = Math.floor((todayDate - itemDate) / (24 * 60 * 60 * 1000));
+
+        if (currentFilter === 'weekly') return diffDays >= 0 && diffDays < 7;
+        if (currentFilter === 'biweekly') return diffDays >= 0 && diffDays < 15;
+        if (currentFilter === 'monthly') {
+          return itemDate.getMonth() === todayDate.getMonth() &&
+                 itemDate.getFullYear() === todayDate.getFullYear();
+        }
+        if (currentFilter === 'semiannual') {
+          const sixMonthsAgo = new Date(todayDate);
+          sixMonthsAgo.setMonth(todayDate.getMonth() - 6);
+          return itemDate >= sixMonthsAgo && itemDate <= todayDate;
+        }
+        if (currentFilter === 'annual') {
+          return itemDate.getFullYear() === todayDate.getFullYear();
+        }
+        return true;
+      }).sort((a, b) => {
+        if (b.date !== a.date) return b.date.localeCompare(a.date);
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+    }
+
+    function getCategoryMeta(item) {
+      if (item.type === 'route') {
+        return { icon: 'car-front', colorClass: 'text-[#009E3E] bg-[#E8FFF0] border-[#00E65B]/50' };
+      }
+      switch (item.category) {
+        case 'Combustível': return { icon: 'fuel', colorClass: 'text-red-600 bg-red-50 border-red-200' };
+        case 'Manutenção': return { icon: 'wrench', colorClass: 'text-amber-600 bg-amber-50 border-amber-200' };
+        case 'Lavagem / Estética': return { icon: 'sparkles', colorClass: 'text-sky-600 bg-sky-50 border-sky-200' };
+        case 'Alimentação': return { icon: 'utensils', colorClass: 'text-orange-600 bg-orange-50 border-orange-200' };
+        case 'MEI': return { icon: 'badge-check', colorClass: 'text-emerald-700 bg-emerald-50 border-emerald-200' };
+        case 'Aluguel / Parcela Carro': return { icon: 'key-round', colorClass: 'text-indigo-600 bg-indigo-50 border-indigo-200' };
+        default: return { icon: 'receipt', colorClass: 'text-purple-600 bg-purple-50 border-purple-200' };
+      }
+    }
+
+    function updateFuelDashboardCard() {
+      const summaryEl = document.getElementById('fuelConsumptionSummary');
+      const infoEl = document.getElementById('fuelLastOdometerInfo');
+      if (!summaryEl || !infoEl) return;
+
+      const fuelingsWithOdo = transactions
+        .filter(t => t.type === 'expense' && t.category === 'Combustível' && Number(t.odometerKm) > 0)
+        .sort((a, b) => {
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return (a.createdAt || 0) - (b.createdAt || 0);
+        });
+
+      if (fuelingsWithOdo.length === 0) {
+        summaryEl.textContent = 'Sem abastecimentos com KM';
+        infoEl.textContent = 'Informe o KM atual e litros no botão Novo Gasto';
+        return;
+      }
+
+      const lastRecord = fuelingsWithOdo[fuelingsWithOdo.length - 1];
+      const lastOdoFmt = Number(lastRecord.odometerKm).toLocaleString('pt-BR');
+      const lastLitersFmt = Number(lastRecord.liters) > 0 ? ` • ${Number(lastRecord.liters).toLocaleString('pt-BR')}L colocados` : '';
+
+      if (fuelingsWithOdo.length === 1) {
+        summaryEl.textContent = `KM Inicial: ${lastOdoFmt} km`;
+        infoEl.textContent = `No próximo abastecimento mostraremos quantos km rodou${lastLitersFmt}`;
+        return;
+      }
+
+      let totalTrackedKm = 0;
+      let totalConsumedLiters = 0;
+      let lastLegKm = 0;
+      let lastLegAvg = 0;
+
+      for (let i = 1; i < fuelingsWithOdo.length; i++) {
+        const prev = fuelingsWithOdo[i - 1];
+        const curr = fuelingsWithOdo[i];
+        const diff = Number(curr.odometerKm) - Number(prev.odometerKm);
+        const prevL = Number(prev.liters || 0);
+
+        if (diff > 0) {
+          lastLegKm = Number(diff.toFixed(1));
+          if (prevL > 0) {
+            totalTrackedKm += diff;
+            totalConsumedLiters += prevL;
+            lastLegAvg = Number((diff / prevL).toFixed(2));
+          } else {
+            lastLegAvg = 0;
+          }
+        }
+      }
+
+      if (totalConsumedLiters > 0) {
+        const overallAvg = (totalTrackedKm / totalConsumedLiters).toFixed(2).replace('.', ',');
+        const lastAvgStr = lastLegAvg > 0 ? ` • Último: ${String(lastLegAvg).replace('.', ',')} km/L` : '';
+        summaryEl.textContent = `Média: ${overallAvg} km/L${lastAvgStr}`;
+        infoEl.textContent = `Último trecho: ${lastLegKm.toLocaleString('pt-BR')} km • Painel atual: ${lastOdoFmt} km`;
+      } else {
+        summaryEl.textContent = `Último trecho: ${lastLegKm.toLocaleString('pt-BR')} km rodados`;
+        infoEl.textContent = `Painel atual: ${lastOdoFmt} km${lastLitersFmt}`;
+      }
+    }
+
+    function renderApp() {
+      const filtered = getFilteredTransactions();
+
+      let grossRevenue = 0, totalExpenses = 0, routeCount = 0, expenseCount = 0, totalKm = 0;
+
+      filtered.forEach(item => {
+        if (item.type === 'route') {
+          grossRevenue += Number(item.amount);
+          routeCount++;
+          totalKm += Number(item.km || 0);
+        } else {
+          totalExpenses += Number(item.amount);
+          expenseCount++;
+        }
+      });
+
+      const netProfit = grossRevenue - totalExpenses;
+      const avgProfit = routeCount > 0 ? (netProfit / routeCount) : 0;
+
+      const netProfitEl = document.getElementById('netProfitValue');
+      netProfitEl.textContent = formatBRL(netProfit);
+      if (netProfit < 0) {
+        netProfitEl.classList.remove('text-[#00A843]');
+        netProfitEl.classList.add('text-red-600');
+      } else {
+        netProfitEl.classList.remove('text-red-600');
+        netProfitEl.classList.add('text-[#00A843]');
+      }
+
+      const marginBadge = document.getElementById('profitMarginBadge');
+      const profitBar = document.getElementById('profitProgressBar');
+      const costBar = document.getElementById('costProgressBar');
+
+      if (grossRevenue > 0) {
+        const profitPct = Math.max(0, Math.round((netProfit / grossRevenue) * 100));
+        const costPct = Math.min(100, Math.round((totalExpenses / grossRevenue) * 100));
+        marginBadge.textContent = `${profitPct}% livre`;
+        profitBar.style.width = `${Math.max(0, 100 - costPct)}%`;
+        costBar.style.width = `${costPct}%`;
+      } else {
+        marginBadge.textContent = totalExpenses > 0 ? 'Negativo' : '0% livre';
+        profitBar.style.width = totalExpenses > 0 ? '0%' : '100%';
+        costBar.style.width = totalExpenses > 0 ? '100%' : '0%';
+      }
+
+      document.getElementById('grossRevenueValue').textContent = formatBRL(grossRevenue);
+      document.getElementById('routeCountLabel').textContent = `${routeCount} ${routeCount === 1 ? 'lançamento' : 'lançamentos'}`;
+
+      document.getElementById('totalExpensesValue').textContent = formatBRL(totalExpenses);
+      document.getElementById('expenseCountLabel').textContent = `${expenseCount} ${expenseCount === 1 ? 'gasto' : 'gastos'}`;
+
+      document.getElementById('avgProfitPerRoute').textContent = formatBRL(avgProfit);
+      if (totalKm > 0 && grossRevenue > 0) {
+        const perKm = (netProfit / totalKm).toFixed(2).replace('.', ',');
+        document.getElementById('totalKmLabel').textContent = `${totalKm} km (R$ ${perKm}/km)`;
+      } else {
+        document.getElementById('totalKmLabel').textContent = `${totalKm} km`;
+      }
+
+      updateFuelDashboardCard();
+
+      const listEl = document.getElementById('transactionsList');
+      const emptyEl = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+      } else {
+        emptyEl.classList.add('hidden');
+        listEl.innerHTML = filtered.map(item => {
+          const meta = getCategoryMeta(item);
+          const isRoute = item.type === 'route';
+          const amountFormatted = `${isRoute ? '+' : '-'} ${formatBRL(item.amount)}`;
+          const amountColor = isRoute ? 'text-[#009E3E]' : 'text-red-600';
+
+          let extraBadges = '';
+          if (isRoute && item.km > 0) {
+            extraBadges += `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">${item.km} km</span>`;
+          }
+          if (!isRoute && item.category === 'Combustível') {
+            if (Number(item.liters) > 0) {
+              extraBadges += `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">${Number(item.liters).toLocaleString('pt-BR')}L</span>`;
+            }
+            if (Number(item.odometerKm) > 0) {
+              extraBadges += `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">Painel: ${Number(item.odometerKm).toLocaleString('pt-BR')} km</span>`;
+            }
+            if (Number(item.km) > 0) {
+              const avgTxt = Number(item.kmPerLiter) > 0 ? ` (${String(item.kmPerLiter).replace('.', ',')} km/L)` : '';
+              extraBadges += `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-[#E8FFF0] text-[#008A36] border border-[#00E65B]/50">Rodou ${Number(item.km).toLocaleString('pt-BR')} km${avgTxt}</span>`;
+            }
+          }
+
+          return `
+            <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-[#00C850] transition-colors">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl border ${meta.colorClass} flex items-center justify-center shrink-0">
+                  <i data-lucide="${meta.icon}" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-extrabold text-slate-900 truncate">${escapeHTML(item.description)}</p>
+                  <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                    <span class="text-[11px] font-medium text-slate-500">${formatDateBR(item.date)}</span>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHTML(item.category)}</span>
+                    ${extraBadges}
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-sm sm:text-base font-black ${amountColor} tabular-nums">
+                  ${amountFormatted}
+                </span>
+                <button
+                  type="button"
+                  onclick="requestDelete('${item.id}')"
+                  aria-label="Excluir lançamento"
+                  class="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                >
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    function openModal(type) {
+      setDefaultDates();
+      if (type === 'route') {
+        renderPresets();
+        const modal = document.getElementById('routeModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else if (type === 'expense') {
+        selectExpenseCategory(document.getElementById('expenseCategory').value || 'Combustível');
+        const modal = document.getElementById('expenseModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => document.getElementById('expenseAmount').focus(), 100);
+      }
+      lucide.createIcons();
+    }
+
+    function closeModal(type) {
+      if (type === 'route') {
+        const modal = document.getElementById('routeModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.getElementById('routeForm').reset();
+        document.getElementById('presetCreatorBox').classList.add('hidden');
+      } else if (type === 'expense') {
+        const modal = document.getElementById('expenseModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.getElementById('expenseForm').reset();
+        selectExpenseCategory('Combustível');
+      }
+    }
+
+    function selectExpenseCategory(category) {
+      document.getElementById('expenseCategory').value = category;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === category) {
+          btn.classList.remove('bg-slate-50', 'border-slate-200', 'text-slate-600', 'font-bold');
+          btn.classList.add('bg-red-50', 'border-2', 'border-red-500', 'text-red-700', 'font-extrabold');
+        } else {
+          btn.classList.remove('bg-red-50', 'border-2', 'border-red-500', 'text-red-700', 'font-extrabold');
+          btn.classList.add('bg-slate-50', 'border', 'border-slate-200', 'text-slate-600', 'font-bold');
+        }
+      });
+
+      const fuelBox = document.getElementById('fuelControlBox');
+      if (fuelBox) {
+        if (category === 'Combustível') {
+          fuelBox.classList.remove('hidden');
+          prepareFuelModalState();
+        } else {
+          fuelBox.classList.add('hidden');
+        }
+      }
+    }
+
+    function shareWhatsAppSummary() {
+      const filtered = getFilteredTransactions();
+      let gross = 0, cost = 0, routes = 0, km = 0;
+      filtered.forEach(t => {
+        if (t.type === 'route') { gross += Number(t.amount); routes++; km += Number(t.km || 0); }
+        else { cost += Number(t.amount); }
+      });
+      const profit = gross - cost;
+      const periodName = document.getElementById('filteredPeriodBadge').textContent;
+
+      const text = `*Resumo Financeiro - PayDriver* 🚘\n` +
+                   `👤 Motorista: *${currentDriver.name}* (${currentDriver.plate})\n` +
+                   `📅 Período: *${periodName}*\n\n` +
+                   `✅ Bruto (${routes} lançamentos): *${formatBRL(gross)}*\n` +
+                   `🔻 Total Custos: *${formatBRL(cost)}*\n` +
+                   `💰 *Lucro Líquido Real: ${formatBRL(profit)}*\n` +
+                   (km > 0 ? `🛣️ Rodagem: ${km} km\n` : '') +
+                   `\n_PayDriver, o amigo do motorista_`;
+
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    function exportToCSV() {
+      const filtered = getFilteredTransactions();
+      if (filtered.length === 0) {
+        showToast('Sem lançamentos neste período para exportar.', 'neutral');
+        return;
+      }
+
+      const headers = ['Data', 'Tipo', 'Categoria', 'Descricao', 'KM_Rodados', 'KM_Painel', 'Litros', 'Media_KmL', 'Valor_BRL'];
+      const rows = filtered.map(item => [
+        formatDateBR(item.date),
+        item.type === 'route' ? 'Entrada (Ganho)' : 'Saida (Gasto)',
+        item.category,
+        `"${String(item.description).replace(/"/g, '""')}"`,
+        item.km || 0,
+        item.odometerKm || '',
+        item.liters || '',
+        item.kmPerLiter ? String(item.kmPerLiter).replace('.', ',') : '',
+        (item.type === 'route' ? Number(item.amount) : -Number(item.amount)).toFixed(2).replace('.', ',')
+      ]);
+
+      const csvContent = '\uFEFF' + [headers.join(';'), ...rows.map(r => r.join(';'))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `paydriver-${currentDriver.plate}-${getTodayString()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Planilha CSV baixada!', 'success');
+    }
+
+    function normalizePlate(val) {
+      return String(val || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    }
+
+    function formatPlateInput(input) {
+      let v = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (v.length > 3) v = v.slice(0, 3) + '-' + v.slice(3, 7);
+      input.value = v;
+    }
+
+    function formatPhoneInput(input) {
+      let v = input.value.replace(/\D/g, '').slice(0, 11);
+      if (v.length > 6) v = `(${v.slice(0, 2)}) ${v.slice(2, 7)}-${v.slice(7)}`;
+      else if (v.length > 2) v = `(${v.slice(0, 2)}) ${v.slice(2)}`;
+      input.value = v;
+    }
+
+    function getTodayString() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const localDate = new Date(now.getTime() - (offset * 60 * 1000));
+      return localDate.toISOString().split('T')[0];
+    }
+
+    function setDefaultDates() {
+      const today = getTodayString();
+      document.getElementById('routeDate').value = today;
+      document.getElementById('expenseDate').value = today;
+    }
+
+    function formatBRL(value) {
+      return Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatDateBR(dateStr) {
+      if (!dateStr || !dateStr.includes('-')) return dateStr || '';
+      const [year, month, day] = dateStr.split('-');
+      return `${day}/${month}/${year}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimeout;
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toastNotification');
+      const dot = document.getElementById('toastDot');
+      const msg = document.getElementById('toastMessage');
+
+      msg.textContent = message;
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        type === 'success' ? 'bg-[#00E65B]' :
+        type === 'error' ? 'bg-red-500' : 'bg-slate-400'
+      );
+
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    // =========================================================================
+    // REGISTRO DO SERVICE WORKER (PWA v1 PAYDRIVER) + BANNER DE INSTALAÇÃO
+    // =========================================================================
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js?v=1')
+          .then((reg) => reg.update())
+          .catch((err) => console.warn('Erro ao registrar SW:', err));
+      });
+    }
+
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const installBanner = document.getElementById('pwaInstallBanner');
+      if (installBanner) installBanner.classList.remove('hidden');
+    });
+
+    async function installPayDriverApp() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        document.getElementById('pwaInstallBanner')?.classList.add('hidden');
+      }
+      deferredPrompt = null;
+    }
+  </script>
+</body>
+</html>
