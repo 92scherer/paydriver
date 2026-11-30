@@ -7,7 +7,7 @@
 
   <!-- Configuração PWA (Android & iOS Safari) -->
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#00E65B" />
+  <meta name="theme-color" content="#FF6B00" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="PayDriver" />
@@ -32,9 +32,9 @@
             sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
           },
           colors: {
-            neon: '#00E65B',
-            neonDark: '#00B848',
-            neonSoft: '#E8FFF0',
+            brandOrange: '#FF6B00',
+            brandOrangeDark: '#E05D00',
+            brandOrangeSoft: '#FFF3E8',
           }
         }
       }
@@ -62,52 +62,52 @@
       animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    @keyframes pulseNeon {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(0, 230, 91, 0.45); }
-      50% { box-shadow: 0 0 0 12px rgba(0, 230, 91, 0); }
+    @keyframes pulseOrange {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 0, 0.45); }
+      50% { box-shadow: 0 0 0 12px rgba(255, 107, 0, 0); }
     }
-    .neon-pulse {
-      animation: pulseNeon 1.8s infinite;
+    .orange-pulse {
+      animation: pulseOrange 1.8s infinite;
     }
 
-    .neon-glow {
-      box-shadow: 0 10px 25px -5px rgba(0, 230, 91, 0.35);
+    .orange-glow {
+      box-shadow: 0 10px 25px -5px rgba(255, 107, 0, 0.35);
     }
   </style>
 </head>
 <body class="bg-white text-slate-900 min-h-screen flex flex-col justify-between antialiased">
 
   <!-- =====================================================================
-       TELA 0: SPLASH SCREEN (2 SEGUNDOS)
+       TELA 0: SPLASH SCREEN (2 SEGUNDOS) - LOGO GRANDE
        ===================================================================== -->
-  <div id="splashScreen" class="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center px-6 text-center transition-opacity duration-300">
+  <div id="splashScreen" class="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center px-4 text-center transition-opacity duration-300">
     <div class="max-w-md w-full flex flex-col items-center">
-      <div class="mb-6 flex items-center justify-center w-full">
+      <div class="mb-5 flex items-center justify-center w-full">
         <img
           src="logo.png"
           alt="PayDriver Logo"
-          class="h-72 sm:h-80 w-auto max-w-[92vw] object-contain mx-auto"
+          class="w-full max-w-[380px] sm:max-w-[440px] max-h-80 object-contain mx-auto"
           onerror="this.style.display='none'; document.getElementById('splashLogoFallback').classList.remove('hidden');"
         />
         <div id="splashLogoFallback" class="hidden flex flex-col items-center">
-          <div class="w-36 h-36 rounded-3xl bg-[#00E65B] flex items-center justify-center text-slate-950 shadow-xl neon-glow mb-4">
-            <i data-lucide="car-front" class="w-20 h-20 stroke-[2.5]"></i>
+          <div class="w-40 h-40 rounded-3xl bg-[#FF6B00] flex items-center justify-center text-white shadow-xl orange-glow mb-4">
+            <i data-lucide="car-front" class="w-24 h-24 stroke-[2.5]"></i>
           </div>
           <span class="text-5xl font-black tracking-tight text-slate-900">
-            Pay<span class="text-[#00C850]">Driver</span>
+            Pay<span class="text-[#FF6B00]">Driver</span>
           </span>
         </div>
       </div>
 
       <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 leading-tight">
-        PayDriver, <span class="text-[#00B848]">o amigo do motorista</span>
+        PayDriver, <span class="text-[#E05D00]">o amigo do motorista</span>
       </h1>
       <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 mt-3">
         Controle Financeiro Uber, 99 e Particular
       </p>
 
       <div class="w-48 h-1.5 bg-slate-100 rounded-full overflow-hidden mt-8 border border-slate-200">
-        <div id="splashProgress" class="h-full bg-[#00E65B] transition-all duration-[2000ms] ease-linear w-0"></div>
+        <div id="splashProgress" class="h-full bg-[#FF6B00] transition-all duration-[2000ms] ease-linear w-0"></div>
       </div>
     </div>
   </div>
@@ -116,30 +116,30 @@
   <!-- =====================================================================
        TELA 1: LOGIN E PRIMEIRO CADASTRO (PLACA + SENHA 4 DÍGITOS)
        ===================================================================== -->
-  <div id="authScreen" class="hidden w-full max-w-md mx-auto px-5 py-6 min-h-screen flex-col justify-between">
+  <div id="authScreen" class="hidden w-full max-w-md mx-auto px-4 py-5 min-h-screen flex-col justify-between">
     <div>
-      <header class="flex flex-col items-center justify-center text-center mt-1 mb-5">
+      <header class="flex flex-col items-center justify-center text-center mt-1 mb-4">
         <img
           id="authLogoTrigger"
           src="logo.png"
           alt="PayDriver Logo"
-          class="h-56 sm:h-64 w-auto max-w-[90vw] object-contain mx-auto cursor-pointer select-none"
+          class="w-full max-w-[360px] sm:max-w-[400px] max-h-72 object-contain mx-auto cursor-pointer select-none"
           onerror="this.style.display='none'; document.getElementById('authLogoFallback').classList.remove('hidden');"
         />
         <div id="authLogoFallback" class="hidden flex items-center gap-4 px-7 py-5 rounded-3xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
-          <div class="w-16 h-16 rounded-2xl bg-[#00E65B] flex items-center justify-center text-slate-950">
+          <div class="w-16 h-16 rounded-2xl bg-[#FF6B00] flex items-center justify-center text-white">
             <i data-lucide="car-front" class="w-9 h-9 stroke-[2.5]"></i>
           </div>
           <div class="text-left">
             <span class="block text-4xl font-black tracking-tight text-slate-900 leading-none">
-              Pay<span class="text-[#00B848]">Driver</span>
+              Pay<span class="text-[#E05D00]">Driver</span>
             </span>
             <span class="block text-xs font-bold uppercase tracking-widest text-slate-500 mt-1.5">
               O amigo do motorista
             </span>
           </div>
         </div>
-        <p class="text-xs font-semibold text-slate-500 mt-2">
+        <p class="text-xs font-semibold text-slate-500 mt-1.5">
           PayDriver, o amigo do motorista
         </p>
       </header>
@@ -197,7 +197,7 @@
                 spellcheck="false"
                 oninput="formatPlateInput(this)"
                 placeholder="ABC-1D23"
-                class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl pl-10 pr-4 py-3.5 text-base font-black uppercase tracking-wider text-slate-900 placeholder-slate-400 outline-none"
+                class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl pl-10 pr-4 py-3.5 text-base font-black uppercase tracking-wider text-slate-900 placeholder-slate-400 outline-none"
               />
             </div>
           </div>
@@ -218,7 +218,7 @@
                 required
                 autocomplete="current-password"
                 placeholder="••••"
-                class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl pl-10 pr-4 py-3.5 text-lg font-black tracking-[0.35em] text-slate-900 placeholder-slate-400 outline-none tabular-nums"
+                class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl pl-10 pr-4 py-3.5 text-lg font-black tracking-[0.35em] text-slate-900 placeholder-slate-400 outline-none tabular-nums"
               />
             </div>
           </div>
@@ -226,7 +226,7 @@
           <button
             type="submit"
             id="loginBtn"
-            class="w-full py-4 rounded-2xl bg-[#00E65B] hover:bg-[#00D453] active:scale-[0.98] text-slate-950 font-black text-sm neon-glow transition-all flex items-center justify-center gap-2 mt-2"
+            class="w-full py-4 rounded-2xl bg-[#FF6B00] hover:bg-[#E05D00] active:scale-[0.98] text-white font-black text-sm orange-glow transition-all flex items-center justify-center gap-2 mt-2"
           >
             <i data-lucide="cloud" class="w-4 h-4 stroke-[2.5]"></i>
             <span>Entrar no PayDriver</span>
@@ -249,7 +249,7 @@
               autocomplete="name"
               required
               placeholder="Ex: João da Silva"
-              class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl px-4 py-3 text-sm font-semibold text-slate-900 placeholder-slate-400 outline-none"
+              class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl px-4 py-3 text-sm font-semibold text-slate-900 placeholder-slate-400 outline-none"
             />
           </div>
 
@@ -268,7 +268,7 @@
                 spellcheck="false"
                 oninput="formatPlateInput(this)"
                 placeholder="ABC-1D23"
-                class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl px-3.5 py-3 text-sm font-black uppercase tracking-wider text-slate-900 placeholder-slate-400 outline-none"
+                class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl px-3.5 py-3 text-sm font-black uppercase tracking-wider text-slate-900 placeholder-slate-400 outline-none"
               />
             </div>
 
@@ -284,7 +284,7 @@
                 required
                 autocomplete="new-password"
                 placeholder="Ex: 1234"
-                class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl px-3.5 py-3 text-sm font-black tracking-[0.25em] text-slate-900 placeholder-slate-400 outline-none tabular-nums"
+                class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl px-3.5 py-3 text-sm font-black tracking-[0.25em] text-slate-900 placeholder-slate-400 outline-none tabular-nums"
               />
             </div>
           </div>
@@ -300,18 +300,18 @@
               required
               oninput="formatPhoneInput(this)"
               placeholder="(51) 99999-9999"
-              class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl px-4 py-3 text-sm font-bold text-slate-900 placeholder-slate-400 outline-none tabular-nums"
+              class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl px-4 py-3 text-sm font-bold text-slate-900 placeholder-slate-400 outline-none tabular-nums"
             />
           </div>
 
-          <div class="p-3 rounded-2xl bg-[#E8FFF0] border border-[#00E65B]/50 text-[11px] text-slate-700 leading-relaxed">
+          <div class="p-3 rounded-2xl bg-[#FFF3E8] border border-[#FF6B00]/40 text-[11px] text-slate-700 leading-relaxed">
             <strong class="text-slate-900">Taxa de ativação:</strong> R$ 19,90 via Pix na próxima tela. Após 30 dias, mensalidade de <strong>R$ 9,90</strong> via Pix.
           </div>
 
           <button
             type="submit"
             id="registerBtn"
-            class="w-full py-4 rounded-2xl bg-[#00E65B] hover:bg-[#00D453] active:scale-[0.98] text-slate-950 font-black text-sm neon-glow transition-all flex items-center justify-center gap-2 mt-1"
+            class="w-full py-4 rounded-2xl bg-[#FF6B00] hover:bg-[#E05D00] active:scale-[0.98] text-white font-black text-sm orange-glow transition-all flex items-center justify-center gap-2 mt-1"
           >
             <span>Continuar para Ativação Pix</span>
             <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2.5]"></i>
@@ -328,7 +328,7 @@
           onclick="installPayDriverApp()"
           class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-extrabold shadow-md hover:bg-slate-800 transition-all"
         >
-          <i data-lucide="smartphone" class="w-4 h-4 text-[#00E65B]"></i>
+          <i data-lucide="smartphone" class="w-4 h-4 text-[#FF6B00]"></i>
           <span>Instalar App na Tela Inicial</span>
         </button>
       </div>
@@ -343,22 +343,22 @@
   <!-- =====================================================================
        TELA 2: ATIVAÇÃO PIX (R$ 19,90) E RENOVAÇÃO MENSAL (R$ 9,90)
        ===================================================================== -->
-  <div id="pixScreen" class="hidden w-full max-w-md mx-auto px-5 py-6 min-h-screen flex-col justify-between">
+  <div id="pixScreen" class="hidden w-full max-w-md mx-auto px-4 py-5 min-h-screen flex-col justify-between">
     <div>
-      <header class="flex flex-col items-center text-center mb-5">
+      <header class="flex flex-col items-center text-center mb-4">
         <img
           src="logo.png"
           alt="PayDriver Logo"
-          class="h-48 sm:h-52 w-auto max-w-[88vw] object-contain mx-auto mb-2"
+          class="w-full max-w-[340px] sm:max-w-[380px] max-h-64 object-contain mx-auto mb-2"
           onerror="this.style.display='none'"
         />
-        <span id="pixBadgeType" class="px-3 py-1 rounded-full bg-[#E8FFF0] border border-[#00E65B] text-[11px] font-extrabold text-slate-900 uppercase tracking-wider">
+        <span id="pixBadgeType" class="px-3 py-1 rounded-full bg-[#FFF3E8] border border-[#FF6B00] text-[11px] font-extrabold text-slate-900 uppercase tracking-wider">
           Ativação de Conta
         </span>
       </header>
 
       <div class="rounded-3xl bg-white border-2 border-slate-100 p-6 shadow-xl shadow-slate-200/60 text-center">
-        <div class="w-14 h-14 rounded-2xl bg-[#E8FFF0] border border-[#00E65B] text-[#009E3E] flex items-center justify-center mx-auto mb-3 neon-pulse">
+        <div class="w-14 h-14 rounded-2xl bg-[#FFF3E8] border border-[#FF6B00] text-[#E05D00] flex items-center justify-center mx-auto mb-3 orange-pulse">
           <i data-lucide="qr-code" class="w-7 h-7"></i>
         </div>
 
@@ -371,7 +371,7 @@
 
         <div class="my-5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
           <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Valor a pagar via Pix</span>
-          <span id="pixAmountDisplay" class="block text-3xl font-black text-[#00A843] tabular-nums mt-0.5">
+          <span id="pixAmountDisplay" class="block text-3xl font-black text-[#E05D00] tabular-nums mt-0.5">
             R$ 19,90
           </span>
           <span id="pixDriverSummary" class="block text-[11px] font-semibold text-slate-500 mt-1">
@@ -396,7 +396,7 @@
           onclick="copyPixCode()"
           class="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-extrabold text-xs transition-all flex items-center justify-center gap-2 mb-3"
         >
-          <i data-lucide="copy" class="w-4 h-4 text-[#00E65B]"></i>
+          <i data-lucide="copy" class="w-4 h-4 text-[#FF6B00]"></i>
           <span>Copiar Chave Pix</span>
         </button>
 
@@ -404,7 +404,7 @@
           type="button"
           id="confirmPixBtn"
           onclick="sendReceiptAndActivate()"
-          class="w-full py-4 px-4 rounded-2xl bg-[#00E65B] hover:bg-[#00D453] active:scale-[0.98] text-slate-950 font-black text-sm neon-glow transition-all flex items-center justify-center gap-2"
+          class="w-full py-4 px-4 rounded-2xl bg-[#FF6B00] hover:bg-[#E05D00] active:scale-[0.98] text-white font-black text-sm orange-glow transition-all flex items-center justify-center gap-2"
         >
           <i data-lucide="send" class="w-5 h-5 stroke-[2.5]"></i>
           <span>Enviar Comprovante no WhatsApp e Liberar</span>
@@ -449,14 +449,14 @@
             class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition-colors"
             title="Sincronizar com Google Drive"
           >
-            <span id="syncDot" class="w-2 h-2 rounded-full bg-[#00E65B]"></span>
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-[#FF6B00]"></span>
             <span id="syncText">Nuvem</span>
             <i data-lucide="refresh-cw" id="syncIcon" class="w-3 h-3 text-slate-500"></i>
           </button>
         </div>
 
         <div class="flex items-center gap-1.5">
-          <span id="daysRemainingBadge" class="px-2.5 py-1.5 rounded-full bg-[#E8FFF0] border border-[#00E65B]/60 text-[11px] font-bold text-slate-800">
+          <span id="daysRemainingBadge" class="px-2.5 py-1.5 rounded-full bg-[#FFF3E8] border border-[#FF6B00]/50 text-[11px] font-bold text-slate-800">
             30 dias
           </span>
           <button
@@ -470,23 +470,23 @@
         </div>
       </div>
 
-      <!-- LOGO CENTRALIZADO -->
-      <header class="flex flex-col items-center justify-center text-center mb-6">
+      <!-- LOGO CENTRALIZADO AMPLIADO -->
+      <header class="flex flex-col items-center justify-center text-center mb-5">
         <img
           src="logo.png"
           alt="PayDriver Logo"
-          class="h-56 sm:h-72 w-auto max-w-[92vw] object-contain mx-auto"
+          class="w-full max-w-[380px] sm:max-w-[460px] max-h-80 object-contain mx-auto"
           onerror="this.style.display='none'; document.getElementById('appLogoFallback').classList.remove('hidden');"
         />
 
         <div id="appLogoFallback" class="hidden flex flex-col items-center justify-center py-3">
           <div class="flex items-center gap-4 px-8 py-5 rounded-3xl bg-slate-50 border-2 border-slate-100 shadow-sm">
-            <div class="w-16 h-16 rounded-2xl bg-[#00E65B] flex items-center justify-center text-slate-950 shadow-sm">
+            <div class="w-16 h-16 rounded-2xl bg-[#FF6B00] flex items-center justify-center text-white shadow-sm">
               <i data-lucide="car-front" class="w-9 h-9 stroke-[2.5]"></i>
             </div>
             <div class="text-left">
               <span class="block text-4xl sm:text-5xl font-black tracking-tight text-slate-900 leading-none">
-                Pay<span class="text-[#00B848]">Driver</span>
+                Pay<span class="text-[#E05D00]">Driver</span>
               </span>
               <span class="block text-xs font-bold uppercase tracking-[0.2em] text-slate-500 mt-1.5">
                 O amigo do motorista
@@ -499,7 +499,7 @@
       <!-- FILTROS DE PERÍODO -->
       <section aria-label="Filtro de Período" class="mb-5">
         <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
-          <button type="button" onclick="setPeriodFilter('daily')" id="filter-daily" class="filter-btn py-2 px-2 rounded-xl text-xs font-extrabold transition-all bg-[#00E65B] text-slate-950 shadow-sm">
+          <button type="button" onclick="setPeriodFilter('daily')" id="filter-daily" class="filter-btn py-2 px-2 rounded-xl text-xs font-extrabold transition-all bg-[#FF6B00] text-white shadow-sm">
             Diário
           </button>
           <button type="button" onclick="setPeriodFilter('weekly')" id="filter-weekly" class="filter-btn py-2 px-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
@@ -525,16 +525,16 @@
         <div class="relative overflow-hidden rounded-3xl bg-white border-2 border-slate-100 p-5 sm:p-6 shadow-xl shadow-slate-200/50">
           <div class="flex items-center justify-between mb-1.5">
             <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#00E65B] animate-pulse"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#FF6B00] animate-pulse"></span>
               <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Lucro Líquido Real</span>
             </div>
-            <span id="profitMarginBadge" class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#E8FFF0] text-[#008A36] border border-[#00E65B]/50">
+            <span id="profitMarginBadge" class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#FFF3E8] text-[#C85200] border border-[#FF6B00]/40">
               0% livre
             </span>
           </div>
 
           <div class="my-1">
-            <p id="netProfitValue" class="text-4xl sm:text-5xl font-black tracking-tight text-[#00A843] tabular-nums leading-tight">
+            <p id="netProfitValue" class="text-4xl sm:text-5xl font-black tracking-tight text-[#E05D00] tabular-nums leading-tight">
               R$ 0,00
             </p>
           </div>
@@ -544,7 +544,7 @@
           </p>
 
           <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mt-4 flex border border-slate-200/60">
-            <div id="profitProgressBar" class="bg-[#00E65B] h-full transition-all duration-500" style="width: 100%"></div>
+            <div id="profitProgressBar" class="bg-[#FF6B00] h-full transition-all duration-500" style="width: 100%"></div>
             <div id="costProgressBar" class="bg-red-500 h-full transition-all duration-500" style="width: 0%"></div>
           </div>
         </div>
@@ -553,7 +553,7 @@
           <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-bold text-slate-500">Bruto (Corridas / Apps)</span>
-              <div class="w-8 h-8 rounded-xl bg-[#E8FFF0] text-[#009E3E] flex items-center justify-center">
+              <div class="w-8 h-8 rounded-xl bg-[#FFF3E8] text-[#E05D00] flex items-center justify-center">
                 <i data-lucide="trending-up" class="w-4 h-4"></i>
               </div>
             </div>
@@ -561,7 +561,7 @@
               <p id="grossRevenueValue" class="text-xl sm:text-2xl font-black text-slate-900 tabular-nums">
                 R$ 0,00
               </p>
-              <p id="routeCountLabel" class="text-[11px] text-[#009E3E] font-bold mt-0.5">
+              <p id="routeCountLabel" class="text-[11px] text-[#E05D00] font-bold mt-0.5">
                 0 lançamentos
               </p>
             </div>
@@ -587,7 +587,7 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div class="rounded-2xl bg-white border border-slate-200 px-4 py-3 flex items-center gap-3 shadow-sm">
-            <div class="w-9 h-9 rounded-xl bg-[#E8FFF0] text-[#009E3E] flex items-center justify-center shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-[#FFF3E8] text-[#E05D00] flex items-center justify-center shrink-0">
               <i data-lucide="wallet" class="w-4 h-4"></i>
             </div>
             <div class="min-w-0">
@@ -639,8 +639,8 @@
 
       <!-- AÇÕES RÁPIDAS -->
       <section aria-label="Compartilhar e Exportar" class="grid grid-cols-2 gap-2.5 mb-6">
-        <button type="button" onclick="shareWhatsAppSummary()" class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-[#E8FFF0] hover:bg-[#D5FCE3] active:scale-[0.98] border border-[#00E65B]/60 text-xs font-extrabold text-slate-900 transition-all">
-          <i data-lucide="share-2" class="w-4 h-4 text-[#009E3E]"></i>
+        <button type="button" onclick="shareWhatsAppSummary()" class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-[#FFF3E8] hover:bg-[#FFE4CC] active:scale-[0.98] border border-[#FF6B00]/50 text-xs font-extrabold text-slate-900 transition-all">
+          <i data-lucide="share-2" class="w-4 h-4 text-[#E05D00]"></i>
           Resumo WhatsApp
         </button>
         <button type="button" onclick="exportToCSV()" class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-[0.98] border border-slate-200 text-xs font-extrabold text-slate-700 transition-all">
@@ -653,7 +653,7 @@
       <section aria-label="Histórico de Lançamentos">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-sm font-black text-slate-900 tracking-wide flex items-center gap-2">
-            <i data-lucide="history" class="w-4 h-4 text-[#00B848]"></i>
+            <i data-lucide="history" class="w-4 h-4 text-[#E05D00]"></i>
             Extrato de Movimentações
           </h2>
           <span id="filteredPeriodBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
@@ -664,12 +664,12 @@
         <div id="transactionsList" class="space-y-2.5"></div>
 
         <div id="emptyState" class="hidden rounded-3xl bg-slate-50 border border-slate-200 p-7 text-center">
-          <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center mx-auto mb-3 text-[#00B848] shadow-sm">
+          <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center mx-auto mb-3 text-[#E05D00] shadow-sm">
             <i data-lucide="car-front" class="w-6 h-6"></i>
           </div>
           <h3 class="text-sm font-black text-slate-900 mb-1">Nenhuma corrida ou gasto neste período</h3>
           <p class="text-xs text-slate-500 max-w-xs mx-auto">
-            Toque em <strong class="text-[#009E3E]">+ Novo Ganho</strong> ou <strong class="text-red-600">+ Novo Gasto</strong> abaixo para registrar.
+            Toque em <strong class="text-[#E05D00]">+ Novo Ganho</strong> ou <strong class="text-red-600">+ Novo Gasto</strong> abaixo para registrar.
           </p>
         </div>
       </section>
@@ -687,7 +687,7 @@
         <button
           type="button"
           onclick="openModal('route')"
-          class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-[#00E65B] hover:bg-[#00D453] active:scale-[0.97] text-slate-950 font-black text-sm neon-glow transition-all cursor-pointer"
+          class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-[#FF6B00] hover:bg-[#E05D00] active:scale-[0.97] text-white font-black text-sm orange-glow transition-all cursor-pointer"
         >
           <i data-lucide="plus-circle" class="w-5 h-5 stroke-[2.5]"></i>
           Novo Ganho
@@ -713,7 +713,7 @@
     <div>
       <header class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200">
         <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-slate-900 text-[#00E65B] flex items-center justify-center">
+          <div class="w-10 h-10 rounded-xl bg-slate-900 text-[#FF6B00] flex items-center justify-center">
             <i data-lucide="shield-check" class="w-5 h-5"></i>
           </div>
           <div>
@@ -746,9 +746,9 @@
           <span id="adminStatTotal" class="block text-xl font-black text-slate-900 tabular-nums">0</span>
           <span class="text-[10px] font-bold uppercase text-slate-500">Total</span>
         </div>
-        <div class="rounded-2xl bg-[#E8FFF0] border border-[#00E65B]/50 p-3 text-center">
-          <span id="adminStatActive" class="block text-xl font-black text-[#009E3E] tabular-nums">0</span>
-          <span class="text-[10px] font-bold uppercase text-[#008A36]">Ativos</span>
+        <div class="rounded-2xl bg-[#FFF3E8] border border-[#FF6B00]/40 p-3 text-center">
+          <span id="adminStatActive" class="block text-xl font-black text-[#E05D00] tabular-nums">0</span>
+          <span class="text-[10px] font-bold uppercase text-[#C85200]">Ativos</span>
         </div>
         <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-center">
           <span id="adminStatPending" class="block text-xl font-black text-amber-600 tabular-nums">0</span>
@@ -771,7 +771,7 @@
           autocomplete="off"
           oninput="renderAdminDriversList()"
           placeholder="Buscar por nome, placa ou telefone..."
-          class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl pl-10 pr-4 py-3 text-sm font-semibold text-slate-900 placeholder-slate-400 outline-none"
+          class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl pl-10 pr-4 py-3 text-sm font-semibold text-slate-900 placeholder-slate-400 outline-none"
         />
       </div>
 
@@ -794,7 +794,7 @@
     <div class="w-full max-w-lg bg-white border-t sm:border border-slate-200 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 animate-slide-up shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-[#E8FFF0] text-[#009E3E] flex items-center justify-center">
+          <div class="w-10 h-10 rounded-xl bg-[#FFF3E8] text-[#E05D00] flex items-center justify-center">
             <i data-lucide="car-front" class="w-5 h-5"></i>
           </div>
           <div>
@@ -809,11 +809,11 @@
 
       <div class="mb-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
         <div class="flex items-center justify-between mb-2.5">
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#009E3E] flex items-center gap-1.5">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#E05D00] flex items-center gap-1.5">
             <i data-lucide="zap" class="w-3.5 h-3.5"></i>
             Atalhos Favoritos (1 Toque)
           </span>
-          <button type="button" onclick="togglePresetCreator()" class="text-[11px] font-bold text-slate-700 hover:text-[#009E3E] underline underline-offset-2">
+          <button type="button" onclick="togglePresetCreator()" class="text-[11px] font-bold text-slate-700 hover:text-[#E05D00] underline underline-offset-2">
             + Criar Atalho
           </button>
         </div>
@@ -824,12 +824,12 @@
           <p class="text-[11px] font-bold text-slate-700">Novo Atalho de Ganho:</p>
           <div class="grid grid-cols-12 gap-2">
             <input type="text" id="newPresetName" placeholder="Ex: Meta Uber Dia" class="col-span-6 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 outline-none" />
-            <input type="number" id="newPresetAmount" step="0.01" inputmode="decimal" placeholder="R$ 250" class="col-span-3 bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-extrabold text-[#009E3E] placeholder-slate-400 outline-none" />
+            <input type="number" id="newPresetAmount" step="0.01" inputmode="decimal" placeholder="R$ 250" class="col-span-3 bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-extrabold text-[#E05D00] placeholder-slate-400 outline-none" />
             <input type="number" id="newPresetKm" step="1" inputmode="numeric" placeholder="KM" class="col-span-3 bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs text-slate-900 placeholder-slate-400 outline-none" />
           </div>
           <div class="flex justify-end gap-2">
             <button type="button" onclick="togglePresetCreator()" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-500 hover:text-slate-900">Cancelar</button>
-            <button type="button" onclick="handleCreatePreset()" class="px-3.5 py-1.5 rounded-lg bg-[#00E65B] text-slate-950 text-[11px] font-black hover:bg-[#00D453]">Salvar Favorito</button>
+            <button type="button" onclick="handleCreatePreset()" class="px-3.5 py-1.5 rounded-lg bg-[#FF6B00] text-white text-[11px] font-black hover:bg-[#E05D00]">Salvar Favorito</button>
           </div>
         </div>
       </div>
@@ -845,7 +845,7 @@
             inputmode="decimal"
             required
             placeholder="Ex: 280,00"
-            class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl px-4 py-3 text-2xl font-black text-[#00A843] placeholder-slate-400 outline-none tabular-nums"
+            class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl px-4 py-3 text-2xl font-black text-[#E05D00] placeholder-slate-400 outline-none tabular-nums"
           />
         </div>
 
@@ -856,7 +856,7 @@
             id="routeDesc"
             required
             placeholder="Ex: Fechamento Uber / 99 / Corrida Particular"
-            class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl px-4 py-3 text-sm font-medium text-slate-900 placeholder-slate-400 outline-none"
+            class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl px-4 py-3 text-sm font-medium text-slate-900 placeholder-slate-400 outline-none"
           />
         </div>
 
@@ -870,7 +870,7 @@
               min="0"
               inputmode="decimal"
               placeholder="Ex: 140"
-              class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl px-4 py-3 text-sm font-bold text-slate-900 placeholder-slate-400 outline-none tabular-nums"
+              class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl px-4 py-3 text-sm font-bold text-slate-900 placeholder-slate-400 outline-none tabular-nums"
             />
           </div>
 
@@ -880,12 +880,12 @@
               type="date"
               id="routeDate"
               required
-              class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] focus:bg-white rounded-2xl px-3.5 py-3 text-sm font-bold text-slate-900 outline-none"
+              class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl px-3.5 py-3 text-sm font-bold text-slate-900 outline-none"
             />
           </div>
         </div>
 
-        <button type="submit" class="w-full py-4 rounded-2xl bg-[#00E65B] hover:bg-[#00D453] active:scale-[0.99] text-slate-950 font-black text-sm neon-glow transition-all mt-1">
+        <button type="submit" class="w-full py-4 rounded-2xl bg-[#FF6B00] hover:bg-[#E05D00] active:scale-[0.99] text-white font-black text-sm orange-glow transition-all mt-1">
           Salvar Ganho
         </button>
       </form>
@@ -1072,7 +1072,7 @@
        ===================================================================== -->
   <div id="adminPinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="w-full max-w-xs bg-white border border-slate-200 rounded-3xl p-6 text-center shadow-2xl">
-      <div class="w-12 h-12 rounded-2xl bg-slate-900 text-[#00E65B] flex items-center justify-center mx-auto mb-3">
+      <div class="w-12 h-12 rounded-2xl bg-slate-900 text-[#FF6B00] flex items-center justify-center mx-auto mb-3">
         <i data-lucide="lock" class="w-6 h-6"></i>
       </div>
       <h3 class="text-base font-black text-slate-900 mb-1">Acesso Administrativo</h3>
@@ -1085,13 +1085,13 @@
         autocomplete="off"
         placeholder="••••"
         onkeypress="if(event.key==='Enter') verifyAdminMasterPin()"
-        class="w-full bg-slate-50 border border-slate-200 focus:border-[#00C850] rounded-2xl px-4 py-3 text-center text-xl font-black tracking-[0.35em] text-slate-900 outline-none mb-4 tabular-nums"
+        class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] rounded-2xl px-4 py-3 text-center text-xl font-black tracking-[0.35em] text-slate-900 outline-none mb-4 tabular-nums"
       />
       <div class="grid grid-cols-2 gap-2.5">
         <button type="button" onclick="closeAdminPinModal()" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
           Cancelar
         </button>
-        <button type="button" onclick="verifyAdminMasterPin()" class="py-3 rounded-xl bg-[#00E65B] hover:bg-[#00D453] text-xs font-black text-slate-950">
+        <button type="button" onclick="verifyAdminMasterPin()" class="py-3 rounded-xl bg-[#FF6B00] hover:bg-[#E05D00] text-xs font-black text-white">
           Entrar
         </button>
       </div>
@@ -1101,7 +1101,7 @@
 
   <!-- TOAST DE FEEDBACK -->
   <div id="toastNotification" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900 text-xs font-bold text-white shadow-2xl whitespace-nowrap">
-    <span id="toastDot" class="w-2 h-2 rounded-full bg-[#00E65B]"></span>
+    <span id="toastDot" class="w-2 h-2 rounded-full bg-[#FF6B00]"></span>
     <span id="toastMessage">Salvo!</span>
   </div>
 
@@ -1580,7 +1580,7 @@
         if (isBlocked) badgeHTML = `<span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-extrabold">BLOQUEADO</span>`;
         else if (isActive) {
           const daysLeft = Math.max(1, Math.ceil((THIRTY_DAYS_MS - (now - Number(d.lastPaidAt))) / (24 * 60 * 60 * 1000)));
-          badgeHTML = `<span class="px-2.5 py-0.5 rounded-full bg-[#E8FFF0] text-[#008A36] text-[10px] font-extrabold">ATIVO (${daysLeft}d)</span>`;
+          badgeHTML = `<span class="px-2.5 py-0.5 rounded-full bg-[#FFF3E8] text-[#C85200] text-[10px] font-extrabold">ATIVO (${daysLeft}d)</span>`;
         }
 
         const cleanPhone = String(d.phone || '').replace(/\D/g, '');
@@ -1600,7 +1600,7 @@
               <button
                 type="button"
                 onclick="adminUpdateDriver('${escapeHTML(d.plate)}', 'activate30')"
-                class="py-2 px-2 rounded-xl bg-[#00E65B] hover:bg-[#00D453] text-slate-950 text-[11px] font-black transition-all"
+                class="py-2 px-2 rounded-xl bg-[#FF6B00] hover:bg-[#E05D00] text-white text-[11px] font-black transition-all"
               >
                 Liberar 30d
               </button>
@@ -1887,7 +1887,7 @@
       label.textContent = text;
       icon.classList.remove('animate-spin');
 
-      if (state === 'synced') dot.className = 'w-2 h-2 rounded-full bg-[#00E65B]';
+      if (state === 'synced') dot.className = 'w-2 h-2 rounded-full bg-[#FF6B00]';
       else if (state === 'syncing') {
         dot.className = 'w-2 h-2 rounded-full bg-amber-400';
         icon.classList.add('animate-spin');
@@ -1906,14 +1906,14 @@
       }
 
       container.innerHTML = routePresets.map(p => `
-        <div class="inline-flex items-center rounded-xl bg-white border border-slate-200 hover:border-[#00C850] transition-all overflow-hidden">
+        <div class="inline-flex items-center rounded-xl bg-white border border-slate-200 hover:border-[#FF6B00] transition-all overflow-hidden">
           <button
             type="button"
             onclick="applyPreset('${p.id}')"
-            class="px-3 py-2 text-left flex items-center gap-2 hover:bg-[#E8FFF0] transition-colors"
+            class="px-3 py-2 text-left flex items-center gap-2 hover:bg-[#FFF3E8] transition-colors"
           >
             <span class="text-xs font-bold text-slate-800">${escapeHTML(p.name)}</span>
-            <span class="text-xs font-black text-[#009E3E] tabular-nums">${formatBRL(p.amount)}</span>
+            <span class="text-xs font-black text-[#E05D00] tabular-nums">${formatBRL(p.amount)}</span>
           </button>
           <button
             type="button"
@@ -2063,7 +2063,7 @@
         previewBanner.innerHTML =
           `🛣️ Você rodou <strong class="text-slate-950">${kmDriven.toLocaleString('pt-BR')} km</strong> com os ` +
           `<strong class="text-slate-950">${prevLiters.toLocaleString('pt-BR')}L</strong> do abastecimento anterior ` +
-          `(<span class="text-[#008A36] font-black">${avgKmPerLiter} km/L</span>).`;
+          `(<span class="text-[#C85200] font-black">${avgKmPerLiter} km/L</span>).`;
       } else {
         previewBanner.innerHTML =
           `🛣️ Você rodou <strong class="text-slate-950">${kmDriven.toLocaleString('pt-BR')} km</strong> desde o último abastecimento (${Number(lastFuel.odometerKm).toLocaleString('pt-BR')} km).`;
@@ -2178,12 +2178,12 @@
     function setPeriodFilter(period) {
       currentFilter = period;
       document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.classList.remove('bg-[#00E65B]', 'text-slate-950', 'font-extrabold', 'shadow-sm');
+        btn.classList.remove('bg-[#FF6B00]', 'text-white', 'font-extrabold', 'shadow-sm');
         btn.classList.add('text-slate-600', 'font-bold');
       });
       const activeBtn = document.getElementById(`filter-${period}`);
       activeBtn.classList.remove('text-slate-600', 'font-bold');
-      activeBtn.classList.add('bg-[#00E65B]', 'text-slate-950', 'font-extrabold', 'shadow-sm');
+      activeBtn.classList.add('bg-[#FF6B00]', 'text-white', 'font-extrabold', 'shadow-sm');
 
       const labels = {
         daily: 'Diário (Hoje)',
@@ -2230,7 +2230,7 @@
 
     function getCategoryMeta(item) {
       if (item.type === 'route') {
-        return { icon: 'car-front', colorClass: 'text-[#009E3E] bg-[#E8FFF0] border-[#00E65B]/50' };
+        return { icon: 'car-front', colorClass: 'text-[#E05D00] bg-[#FFF3E8] border-[#FF6B00]/40' };
       }
       switch (item.category) {
         case 'Combustível': return { icon: 'fuel', colorClass: 'text-red-600 bg-red-50 border-red-200' };
@@ -2327,11 +2327,11 @@
       const netProfitEl = document.getElementById('netProfitValue');
       netProfitEl.textContent = formatBRL(netProfit);
       if (netProfit < 0) {
-        netProfitEl.classList.remove('text-[#00A843]');
+        netProfitEl.classList.remove('text-[#E05D00]');
         netProfitEl.classList.add('text-red-600');
       } else {
         netProfitEl.classList.remove('text-red-600');
-        netProfitEl.classList.add('text-[#00A843]');
+        netProfitEl.classList.add('text-[#E05D00]');
       }
 
       const marginBadge = document.getElementById('profitMarginBadge');
@@ -2378,7 +2378,7 @@
           const meta = getCategoryMeta(item);
           const isRoute = item.type === 'route';
           const amountFormatted = `${isRoute ? '+' : '-'} ${formatBRL(item.amount)}`;
-          const amountColor = isRoute ? 'text-[#009E3E]' : 'text-red-600';
+          const amountColor = isRoute ? 'text-[#E05D00]' : 'text-red-600';
 
           let extraBadges = '';
           if (isRoute && item.km > 0) {
@@ -2393,12 +2393,12 @@
             }
             if (Number(item.km) > 0) {
               const avgTxt = Number(item.kmPerLiter) > 0 ? ` (${String(item.kmPerLiter).replace('.', ',')} km/L)` : '';
-              extraBadges += `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-[#E8FFF0] text-[#008A36] border border-[#00E65B]/50">Rodou ${Number(item.km).toLocaleString('pt-BR')} km${avgTxt}</span>`;
+              extraBadges += `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-[#FFF3E8] text-[#C85200] border border-[#FF6B00]/40">Rodou ${Number(item.km).toLocaleString('pt-BR')} km${avgTxt}</span>`;
             }
           }
 
           return `
-            <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-[#00C850] transition-colors">
+            <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-[#FF6B00] transition-colors">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-xl border ${meta.colorClass} flex items-center justify-center shrink-0">
                   <i data-lucide="${meta.icon}" class="w-5 h-5"></i>
@@ -2601,7 +2601,7 @@
 
       msg.textContent = message;
       dot.className = 'w-2 h-2 rounded-full ' + (
-        type === 'success' ? 'bg-[#00E65B]' :
+        type === 'success' ? 'bg-[#FF6B00]' :
         type === 'error' ? 'bg-red-500' : 'bg-slate-400'
       );
 
