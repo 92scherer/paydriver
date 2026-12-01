@@ -7,7 +7,7 @@
 
   <!-- Configuração PWA (Android & iOS Safari) -->
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#FF6B00" />
+  <meta name="theme-color" id="metaThemeColor" content="#FF6B00" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="PayDriver" />
@@ -26,6 +26,7 @@
 
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -48,6 +49,129 @@
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    html.dark, html.dark body {
+      background-color: #000000;
+      color: #F8FAFC;
+    }
+
+    /* Overrides globais para o Modo Noturno mantendo os destaques Laranja (#FF6B00) */
+    html.dark #splashScreen,
+    html.dark #authScreen,
+    html.dark #pixScreen,
+    html.dark #appScreen,
+    html.dark #adminScreen {
+      background-color: #000000 !important;
+      color: #F8FAFC !important;
+    }
+
+    html.dark .bg-white {
+      background-color: #0F172A !important;
+    }
+
+    html.dark .bg-white\/95 {
+      background-color: rgba(15, 23, 42, 0.95) !important;
+    }
+
+    html.dark .bg-slate-50 {
+      background-color: #162032 !important;
+    }
+
+    html.dark .bg-slate-100 {
+      background-color: #1E293B !important;
+    }
+
+    html.dark .hover\:bg-slate-200:hover,
+    html.dark .hover\:bg-slate-100:hover {
+      background-color: #334155 !important;
+    }
+
+    html.dark .border-slate-100,
+    html.dark .border-slate-200,
+    html.dark .border-slate-200\/80,
+    html.dark .border-slate-200\/60,
+    html.dark .border-slate-300 {
+      border-color: #1E293B !important;
+    }
+
+    html.dark .text-slate-900,
+    html.dark .text-slate-950,
+    html.dark .text-slate-800 {
+      color: #F8FAFC !important;
+    }
+
+    html.dark .text-slate-700,
+    html.dark .text-slate-600 {
+      color: #CBD5E1 !important;
+    }
+
+    html.dark .text-slate-500,
+    html.dark .text-slate-400 {
+      color: #94A3B8 !important;
+    }
+
+    html.dark .shadow-xl,
+    html.dark .shadow-2xl,
+    html.dark .shadow-sm {
+      box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.75) !important;
+    }
+
+    html.dark .bg-\[\#FFF3E8\] {
+      background-color: rgba(255, 107, 0, 0.16) !important;
+    }
+
+    html.dark .text-\[\#E05D00\],
+    html.dark .text-\[\#C85200\] {
+      color: #FF8533 !important;
+    }
+
+    html.dark .bg-amber-50,
+    html.dark .bg-amber-50\/70 {
+      background-color: rgba(245, 158, 11, 0.14) !important;
+    }
+
+    html.dark .bg-amber-100 {
+      background-color: rgba(245, 158, 11, 0.22) !important;
+    }
+
+    html.dark .border-amber-200,
+    html.dark .border-amber-300 {
+      border-color: rgba(245, 158, 11, 0.35) !important;
+    }
+
+    html.dark .text-amber-800,
+    html.dark .text-amber-900,
+    html.dark .text-amber-700 {
+      color: #FCD34D !important;
+    }
+
+    html.dark .bg-red-50 {
+      background-color: rgba(239, 68, 68, 0.15) !important;
+    }
+
+    html.dark .bg-red-100 {
+      background-color: rgba(239, 68, 68, 0.25) !important;
+    }
+
+    html.dark .border-red-200 {
+      border-color: rgba(239, 68, 68, 0.35) !important;
+    }
+
+    html.dark .text-red-600,
+    html.dark .text-red-700 {
+      color: #F87171 !important;
+    }
+
+    html.dark input,
+    html.dark textarea {
+      color-scheme: dark;
+    }
+
+    html.dark #plateBadge {
+      background-color: #FF6B00 !important;
+      color: #FFFFFF !important;
     }
 
     .tabular-nums {
@@ -74,11 +198,22 @@
       box-shadow: 0 10px 25px -5px rgba(255, 107, 0, 0.35);
     }
   </style>
+
+  <!-- Aplica tema salvo imediatamente antes de renderizar a tela -->
+  <script>
+    (function() {
+      try {
+        if (localStorage.getItem('paydriver_theme_v1') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body class="bg-white text-slate-900 min-h-screen flex flex-col justify-between antialiased">
 
   <!-- =====================================================================
-       TELA 0: SPLASH SCREEN (2 SEGUNDOS) - LOGO AMPLIADA SEM BORDAS VAZIAS
+       TELA 0: SPLASH SCREEN (2 SEGUNDOS)
        ===================================================================== -->
   <div id="splashScreen" class="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center px-3 text-center transition-opacity duration-300">
     <div class="w-full max-w-2xl flex flex-col items-center">
@@ -118,6 +253,20 @@
        ===================================================================== -->
   <div id="authScreen" class="hidden w-full max-w-xl mx-auto px-3 sm:px-5 pt-2 pb-5 min-h-screen flex-col justify-between">
     <div>
+      <!-- Botão Modo Noturno no topo da tela de acesso -->
+      <div class="flex justify-end pt-1">
+        <button
+          type="button"
+          onclick="toggleDarkMode()"
+          class="theme-toggle-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-bold text-slate-700 transition-colors"
+          title="Alternar Modo Noturno"
+        >
+          <i data-lucide="moon" class="w-3.5 h-3.5 text-[#FF6B00] theme-icon-moon"></i>
+          <i data-lucide="sun" class="w-3.5 h-3.5 text-[#FF6B00] theme-icon-sun hidden"></i>
+          <span class="theme-label-text">Noturno</span>
+        </button>
+      </div>
+
       <header class="flex flex-col items-center justify-center text-center mb-3">
         <div class="w-full h-36 sm:h-44 flex items-center justify-center overflow-hidden">
           <img
@@ -468,7 +617,7 @@
   <div id="appScreen" class="hidden flex-col justify-between min-h-screen pb-28 bg-white">
     <main class="w-full max-w-2xl mx-auto px-3 sm:px-6 pt-2 pb-6 flex-1">
 
-      <!-- BARRA SUPERIOR BEM PRÓXIMA DO TOPO -->
+      <!-- BARRA SUPERIOR BEM PRÓXIMA DO TOPO + BOTÃO MODO NOTURNO -->
       <div class="flex items-center justify-between gap-2 mb-1 flex-wrap">
         <div class="flex items-center gap-1.5">
           <span id="plateBadge" class="px-3 py-1.5 rounded-full bg-slate-900 text-white text-xs font-black tracking-wider uppercase">
@@ -490,6 +639,17 @@
           <span id="daysRemainingBadge" class="px-2.5 py-1.5 rounded-full bg-[#FFF3E8] border border-[#FF6B00]/50 text-[11px] font-bold text-slate-800">
             30 dias
           </span>
+          <button
+            type="button"
+            onclick="toggleDarkMode()"
+            class="theme-toggle-btn flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[11px] font-extrabold text-slate-700 transition-colors"
+            title="Alternar Modo Noturno"
+            aria-label="Alternar Modo Noturno"
+          >
+            <i data-lucide="moon" class="w-3.5 h-3.5 text-[#FF6B00] theme-icon-moon"></i>
+            <i data-lucide="sun" class="w-3.5 h-3.5 text-[#FF6B00] theme-icon-sun hidden"></i>
+            <span class="hidden sm:inline theme-label-text">Noturno</span>
+          </button>
           <button
             type="button"
             onclick="logoutDriver()"
@@ -752,7 +912,16 @@
             <p class="text-[11px] text-slate-500">Gestão de motoristas, pagamentos e influenciadores</p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            onclick="toggleDarkMode()"
+            class="theme-toggle-btn p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"
+            title="Alternar Modo Noturno"
+          >
+            <i data-lucide="moon" class="w-4 h-4 text-[#FF6B00] theme-icon-moon"></i>
+            <i data-lucide="sun" class="w-4 h-4 text-[#FF6B00] theme-icon-sun hidden"></i>
+          </button>
           <button
             type="button"
             onclick="loadAdminDrivers(true)"
@@ -1232,7 +1401,7 @@
 
 
   <!-- =====================================================================
-       LÓGICA COMPLETA PAYDRIVER + SISTEMA DE CONVITE / INFLUENCIADORES
+       LÓGICA COMPLETA PAYDRIVER + MODO NOTURNO + CONVITE / INFLUENCIADORES
        ===================================================================== -->
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyh_Ux8Pp5ylDQErPzLuAfQsbVwQZHeG26tYuwx_YSCLCahNnImhUtsBE-8eGykSzhS/exec";
@@ -1247,6 +1416,7 @@
     const LOCAL_DRIVERS_KEY = 'paydriver_local_drivers_v1';
     const LOCAL_INFLUENCERS_KEY = 'paydriver_influencers_v1';
     const LAST_PLATE_KEY = 'paydriver_last_valid_plate_v1';
+    const THEME_STORAGE_KEY = 'paydriver_theme_v1';
 
     let currentDriver = null;
     let transactions = [];
@@ -1259,7 +1429,44 @@
     let influencersList = [];
     let logoClickCount = 0;
 
+    // =========================================================================
+    // CONTROLE DE MODO NOTURNO (CLARO / ESCURO)
+    // =========================================================================
+    function applyThemeUI(isDark) {
+      const htmlEl = document.documentElement;
+      const metaTheme = document.getElementById('metaThemeColor');
+
+      if (isDark) {
+        htmlEl.classList.add('dark');
+        if (metaTheme) metaTheme.setAttribute('content', '#000000');
+      } else {
+        htmlEl.classList.remove('dark');
+        if (metaTheme) metaTheme.setAttribute('content', '#FF6B00');
+      }
+
+      document.querySelectorAll('.theme-icon-moon').forEach(el => {
+        el.classList.toggle('hidden', isDark);
+      });
+      document.querySelectorAll('.theme-icon-sun').forEach(el => {
+        el.classList.toggle('hidden', !isDark);
+      });
+      document.querySelectorAll('.theme-label-text').forEach(el => {
+        el.textContent = isDark ? 'Claro' : 'Noturno';
+      });
+    }
+
+    function toggleDarkMode() {
+      const isCurrentlyDark = document.documentElement.classList.contains('dark');
+      const nextDark = !isCurrentlyDark;
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, nextDark ? 'dark' : 'light');
+      } catch (e) {}
+      applyThemeUI(nextDark);
+      showToast(nextDark ? 'Modo Noturno ativado 🌙' : 'Modo Claro ativado ☀️', 'neutral');
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+      applyThemeUI(document.documentElement.classList.contains('dark'));
       lucide.createIcons();
       setupAdminLogoTrigger();
       sanitizeLoginPlateField();
@@ -1439,6 +1646,7 @@
       document.getElementById('adminScreen').classList.add('hidden');
       sanitizeLoginPlateField();
       populateCouponDatalist();
+      applyThemeUI(document.documentElement.classList.contains('dark'));
       lucide.createIcons();
     }
 
@@ -1490,6 +1698,7 @@
       const daysLeft = Math.max(1, Math.ceil((THIRTY_DAYS_MS - elapsed) / (24 * 60 * 60 * 1000)));
       document.getElementById('daysRemainingBadge').textContent = `${daysLeft}d ativos`;
 
+      applyThemeUI(document.documentElement.classList.contains('dark'));
       setDefaultDates();
       renderPresets();
       renderApp();
@@ -1719,6 +1928,7 @@
         switchAdminTab('drivers');
         loadAdminDrivers(false);
         renderAdminInfluencersList();
+        applyThemeUI(document.documentElement.classList.contains('dark'));
         lucide.createIcons();
       } else {
         showToast('Senha mestra incorreta!', 'error');
@@ -1789,9 +1999,7 @@
           pin: ADMIN_MASTER_PIN,
           influencer: influencerObj
         });
-      } catch (e) {
-        // Mantido no armazenamento local caso offline
-      }
+      } catch (e) {}
     }
 
     function deleteInfluencer(id) {
@@ -1943,7 +2151,7 @@
         if (couponCode) {
           const infLabel = linkedInf ? ` (${escapeHTML(linkedInf.name)})` : ' (Cupom não cadastrado)';
           const statusNotif = d.influencerNotified
-            ? `<span class="text-emerald-700 font-extrabold">• Influenciador avisado ✓</span>`
+            ? `<span class="text-emerald-600 dark:text-emerald-400 font-extrabold">• Influenciador avisado ✓</span>`
             : `<span class="text-amber-700 font-bold">• Aguardando confirmar pgto p/ avisar</span>`;
 
           couponBannerHTML = `
@@ -2055,7 +2263,6 @@
         }
       }
 
-      // Dispara mensagem no WhatsApp do influenciador SOMENTE quando você confirmar o pagamento
       if (actionType === 'activate30' && targetDriver && targetDriver.coupon) {
         const opened = notifyInfluencerOnPaymentConfirmed(targetDriver);
         if (opened) {
