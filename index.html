@@ -114,7 +114,7 @@
 
 
   <!-- =====================================================================
-       TELA 1: LOGIN E PRIMEIRO CADASTRO (PLACA + SENHA 4 DÍGITOS)
+       TELA 1: LOGIN E PRIMEIRO CADASTRO (PLACA + SENHA 4 DÍGITOS + CONVITE)
        ===================================================================== -->
   <div id="authScreen" class="hidden w-full max-w-xl mx-auto px-3 sm:px-5 pt-2 pb-5 min-h-screen flex-col justify-between">
     <div>
@@ -305,6 +305,31 @@
                 placeholder="(51) 99999-9999"
                 class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl px-4 py-3 text-sm font-bold text-slate-900 placeholder-slate-400 outline-none tabular-nums"
               />
+            </div>
+
+            <!-- CAMPO DE CONVITE / CUPOM DO INFLUENCIADOR PARCEIRO -->
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+              <label for="regCoupon" class="flex items-center justify-between text-xs font-bold text-slate-700 mb-1.5">
+                <span class="flex items-center gap-1.5">
+                  <i data-lucide="ticket" class="w-3.5 h-3.5 text-[#E05D00]"></i>
+                  Convite / Cupom do Influenciador
+                </span>
+                <span class="text-[10px] font-semibold text-slate-400">Opcional</span>
+              </label>
+              <input
+                type="text"
+                id="regCoupon"
+                name="cupom_convite_influenciador"
+                list="influencersCouponDatalist"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                oninput="handleCouponInputPreview(this)"
+                placeholder="Digite o código do cupom (Ex: PARCEIRO10)"
+                class="w-full bg-white border border-slate-200 focus:border-[#FF6B00] rounded-xl px-3.5 py-2.5 text-xs font-black uppercase tracking-wider text-slate-900 placeholder-slate-400 outline-none"
+              />
+              <datalist id="influencersCouponDatalist"></datalist>
+              <p id="couponPreviewFeedback" class="hidden text-[11px] font-bold text-[#E05D00] mt-1.5"></p>
             </div>
 
             <div class="p-3 rounded-2xl bg-[#FFF3E8] border border-[#FF6B00]/40 text-[11px] text-slate-700 leading-relaxed">
@@ -713,18 +738,18 @@
 
 
   <!-- =====================================================================
-       TELA 4: PAINEL ADMINISTRATIVO (GESTÃO DE MOTORISTAS E LIBERAÇÕES)
+       TELA 4: PAINEL ADMINISTRATIVO (GESTÃO DE MOTORISTAS E INFLUENCIADORES)
        ===================================================================== -->
   <div id="adminScreen" class="hidden w-full max-w-2xl mx-auto px-4 sm:px-6 py-6 min-h-screen flex-col justify-between bg-white">
     <div>
-      <header class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200">
+      <header class="flex items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-200">
         <div class="flex items-center gap-2.5">
           <div class="w-10 h-10 rounded-xl bg-slate-900 text-[#FF6B00] flex items-center justify-center">
             <i data-lucide="shield-check" class="w-5 h-5"></i>
           </div>
           <div>
             <h2 class="text-base font-black text-slate-900">Painel Admin PayDriver</h2>
-            <p class="text-[11px] text-slate-500">Gestão de placas, liberações e bloqueios</p>
+            <p class="text-[11px] text-slate-500">Gestão de motoristas, pagamentos e influenciadores</p>
           </div>
         </div>
         <div class="flex items-center gap-2">
@@ -746,43 +771,137 @@
         </div>
       </header>
 
-      <!-- ESTATÍSTICAS -->
-      <div class="grid grid-cols-4 gap-2 mb-5">
-        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 text-center">
-          <span id="adminStatTotal" class="block text-xl font-black text-slate-900 tabular-nums">0</span>
-          <span class="text-[10px] font-bold uppercase text-slate-500">Total</span>
-        </div>
-        <div class="rounded-2xl bg-[#FFF3E8] border border-[#FF6B00]/40 p-3 text-center">
-          <span id="adminStatActive" class="block text-xl font-black text-[#E05D00] tabular-nums">0</span>
-          <span class="text-[10px] font-bold uppercase text-[#C85200]">Ativos</span>
-        </div>
-        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-center">
-          <span id="adminStatPending" class="block text-xl font-black text-amber-600 tabular-nums">0</span>
-          <span class="text-[10px] font-bold uppercase text-amber-700">Pendentes</span>
-        </div>
-        <div class="rounded-2xl bg-red-50 border border-red-200 p-3 text-center">
-          <span id="adminStatBlocked" class="block text-xl font-black text-red-600 tabular-nums">0</span>
-          <span class="text-[10px] font-bold uppercase text-red-700">Bloqueados</span>
-        </div>
+      <!-- NAVEGAÇÃO ENTRE MOTORISTAS E INFLUENCIADORES -->
+      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 mb-5">
+        <button
+          type="button"
+          id="adminTabDriversBtn"
+          onclick="switchAdminTab('drivers')"
+          class="py-2.5 rounded-xl text-xs font-extrabold transition-all bg-white text-slate-900 shadow-sm border border-slate-200/60 flex items-center justify-center gap-1.5"
+        >
+          <i data-lucide="car" class="w-4 h-4 text-[#FF6B00]"></i>
+          <span>Motoristas</span>
+        </button>
+        <button
+          type="button"
+          id="adminTabInfluencersBtn"
+          onclick="switchAdminTab('influencers')"
+          class="py-2.5 rounded-xl text-xs font-bold transition-all text-slate-500 hover:text-slate-900 flex items-center justify-center gap-1.5"
+        >
+          <i data-lucide="megaphone" class="w-4 h-4 text-[#E05D00]"></i>
+          <span>Influenciadores (<span id="adminInfluencersCountBadge">0</span>)</span>
+        </button>
       </div>
 
-      <!-- CAMPO DE BUSCA -->
-      <div class="relative mb-4">
-        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
-          <i data-lucide="search" class="w-4 h-4"></i>
-        </span>
-        <input
-          type="text"
-          id="adminSearchInput"
-          autocomplete="off"
-          oninput="renderAdminDriversList()"
-          placeholder="Buscar por nome, placa ou telefone..."
-          class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl pl-10 pr-4 py-3 text-sm font-semibold text-slate-900 placeholder-slate-400 outline-none"
-        />
+      <!-- SEÇÃO A: MOTORISTAS -->
+      <div id="adminDriversSection">
+        <!-- ESTATÍSTICAS -->
+        <div class="grid grid-cols-4 gap-2 mb-5">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 text-center">
+            <span id="adminStatTotal" class="block text-xl font-black text-slate-900 tabular-nums">0</span>
+            <span class="text-[10px] font-bold uppercase text-slate-500">Total</span>
+          </div>
+          <div class="rounded-2xl bg-[#FFF3E8] border border-[#FF6B00]/40 p-3 text-center">
+            <span id="adminStatActive" class="block text-xl font-black text-[#E05D00] tabular-nums">0</span>
+            <span class="text-[10px] font-bold uppercase text-[#C85200]">Ativos</span>
+          </div>
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-center">
+            <span id="adminStatPending" class="block text-xl font-black text-amber-600 tabular-nums">0</span>
+            <span class="text-[10px] font-bold uppercase text-amber-700">Pendentes</span>
+          </div>
+          <div class="rounded-2xl bg-red-50 border border-red-200 p-3 text-center">
+            <span id="adminStatBlocked" class="block text-xl font-black text-red-600 tabular-nums">0</span>
+            <span class="text-[10px] font-bold uppercase text-red-700">Bloqueados</span>
+          </div>
+        </div>
+
+        <!-- CAMPO DE BUSCA -->
+        <div class="relative mb-4">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </span>
+          <input
+            type="text"
+            id="adminSearchInput"
+            autocomplete="off"
+            oninput="renderAdminDriversList()"
+            placeholder="Buscar por nome, placa, telefone ou cupom..."
+            class="w-full bg-slate-50 border border-slate-200 focus:border-[#FF6B00] focus:bg-white rounded-2xl pl-10 pr-4 py-3 text-sm font-semibold text-slate-900 placeholder-slate-400 outline-none"
+          />
+        </div>
+
+        <!-- LISTA DE MOTORISTAS -->
+        <div id="adminDriversList" class="space-y-3"></div>
       </div>
 
-      <!-- LISTA DE MOTORISTAS -->
-      <div id="adminDriversList" class="space-y-3"></div>
+      <!-- SEÇÃO B: INFLUENCIADORES PARCEIROS -->
+      <div id="adminInfluencersSection" class="hidden space-y-5">
+        <div class="rounded-3xl bg-slate-50 border border-slate-200 p-4 sm:p-5">
+          <h3 class="text-sm font-black text-slate-900 mb-1 flex items-center gap-2">
+            <i data-lucide="user-plus" class="w-4 h-4 text-[#E05D00]"></i>
+            Cadastrar Influenciador Parceiro
+          </h3>
+          <p class="text-[11px] text-slate-500 mb-4">
+            Quando você confirmar o pagamento de um motorista que usou o cupom abaixo, o WhatsApp do influenciador abrirá automaticamente com a mensagem de comissão.
+          </p>
+
+          <form id="influencerForm" onsubmit="handleSaveInfluencer(event)" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="infName" class="block text-xs font-bold text-slate-700 mb-1">Nome do Influenciador *</label>
+                <input
+                  type="text"
+                  id="infName"
+                  required
+                  placeholder="Ex: Carlos Silva"
+                  class="w-full bg-white border border-slate-200 focus:border-[#FF6B00] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-900 placeholder-slate-400 outline-none"
+                />
+              </div>
+
+              <div>
+                <label for="infCoupon" class="block text-xs font-bold text-slate-700 mb-1">Código do Cupom *</label>
+                <input
+                  type="text"
+                  id="infCoupon"
+                  required
+                  autocapitalize="characters"
+                  oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '')"
+                  placeholder="Ex: CARLOS10"
+                  class="w-full bg-white border border-slate-200 focus:border-[#FF6B00] rounded-xl px-3.5 py-2.5 text-xs font-black uppercase tracking-wider text-[#E05D00] placeholder-slate-400 outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="infPhone" class="block text-xs font-bold text-slate-700 mb-1">WhatsApp com DDD *</label>
+              <input
+                type="tel"
+                id="infPhone"
+                inputmode="numeric"
+                required
+                oninput="formatPhoneInput(this)"
+                placeholder="(51) 99999-9999"
+                class="w-full bg-white border border-slate-200 focus:border-[#FF6B00] rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-900 placeholder-slate-400 outline-none tabular-nums"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-3 rounded-xl bg-[#FF6B00] hover:bg-[#E05D00] text-white text-xs font-black orange-glow transition-all flex items-center justify-center gap-2"
+            >
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>Salvar Influenciador Parceiro</span>
+            </button>
+          </form>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-black uppercase tracking-wider text-slate-500 mb-2.5">
+            Parceiros Cadastrados
+          </h4>
+          <div id="adminInfluencersList" class="space-y-2.5"></div>
+        </div>
+      </div>
     </div>
 
     <footer class="mt-8 pt-4 border-t border-slate-100 text-center">
@@ -1113,7 +1232,7 @@
 
 
   <!-- =====================================================================
-       LÓGICA COMPLETA PAYDRIVER (CONECTADA À NOVA PLANILHA GOOGLE)
+       LÓGICA COMPLETA PAYDRIVER + SISTEMA DE CONVITE / INFLUENCIADORES
        ===================================================================== -->
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyh_Ux8Pp5ylDQErPzLuAfQsbVwQZHeG26tYuwx_YSCLCahNnImhUtsBE-8eGykSzhS/exec";
@@ -1126,6 +1245,7 @@
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
     const SESSION_KEY = 'paydriver_cloud_session_v1';
     const LOCAL_DRIVERS_KEY = 'paydriver_local_drivers_v1';
+    const LOCAL_INFLUENCERS_KEY = 'paydriver_influencers_v1';
     const LAST_PLATE_KEY = 'paydriver_last_valid_plate_v1';
 
     let currentDriver = null;
@@ -1136,12 +1256,15 @@
     let currentPixMode = 'activation';
     let itemToDeleteId = null;
     let adminDriversList = [];
+    let influencersList = [];
     let logoClickCount = 0;
 
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
       setupAdminLogoTrigger();
       sanitizeLoginPlateField();
+      loadInfluencersLocal();
+      populateCouponDatalist();
 
       requestAnimationFrame(() => {
         const bar = document.getElementById('splashProgress');
@@ -1195,6 +1318,59 @@
           setTimeout(() => { logoClickCount = 0; }, 1500);
         });
       });
+    }
+
+    // =========================================================================
+    // INFLUENCIADORES PARCEIROS (ARMAZENAMENTO LOCAL + NUVEM)
+    // =========================================================================
+    function loadInfluencersLocal() {
+      try {
+        const raw = localStorage.getItem(LOCAL_INFLUENCERS_KEY);
+        influencersList = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        influencersList = [];
+      }
+      updateInfluencersBadge();
+    }
+
+    function saveInfluencersLocal() {
+      localStorage.setItem(LOCAL_INFLUENCERS_KEY, JSON.stringify(influencersList));
+      populateCouponDatalist();
+      updateInfluencersBadge();
+    }
+
+    function updateInfluencersBadge() {
+      const badge = document.getElementById('adminInfluencersCountBadge');
+      if (badge) badge.textContent = influencersList.length;
+    }
+
+    function populateCouponDatalist() {
+      const datalist = document.getElementById('influencersCouponDatalist');
+      if (!datalist) return;
+      datalist.innerHTML = influencersList.map(inf =>
+        `<option value="${escapeHTML(inf.coupon)}">${escapeHTML(inf.name)}</option>`
+      ).join('');
+    }
+
+    function handleCouponInputPreview(input) {
+      const code = input.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      input.value = code;
+      const feedback = document.getElementById('couponPreviewFeedback');
+      if (!feedback) return;
+
+      if (!code) {
+        feedback.classList.add('hidden');
+        return;
+      }
+
+      const found = influencersList.find(i => String(i.coupon).toUpperCase() === code);
+      if (found) {
+        feedback.textContent = `✓ Cupom válido de parceiro: ${found.name}`;
+        feedback.classList.remove('hidden');
+      } else {
+        feedback.textContent = `Código "${code}" será vinculado ao seu cadastro.`;
+        feedback.classList.remove('hidden');
+      }
     }
 
     function checkExistingSession() {
@@ -1262,6 +1438,7 @@
       document.getElementById('appScreen').classList.add('hidden');
       document.getElementById('adminScreen').classList.add('hidden');
       sanitizeLoginPlateField();
+      populateCouponDatalist();
       lucide.createIcons();
     }
 
@@ -1280,7 +1457,8 @@
       const summary = document.getElementById('pixDriverSummary');
       const keyBox = document.getElementById('pixKeyBox');
 
-      summary.textContent = `Motorista: ${currentDriver.name} • Placa: ${currentDriver.plate}`;
+      const couponTxt = currentDriver.coupon ? ` • Cupom: ${currentDriver.coupon}` : '';
+      summary.textContent = `Motorista: ${currentDriver.name} • Placa: ${currentDriver.plate}${couponTxt}`;
 
       if (mode === 'activation') {
         badge.textContent = 'Ativação Inicial';
@@ -1336,6 +1514,7 @@
         registerForm.classList.remove('hidden');
         tabRegisterBtn.className = 'py-2.5 rounded-xl text-xs font-extrabold transition-all bg-white text-slate-900 shadow-sm border border-slate-200/60';
         tabLoginBtn.className = 'py-2.5 rounded-xl text-xs font-bold transition-all text-slate-500 hover:text-slate-900';
+        populateCouponDatalist();
       }
     }
 
@@ -1348,6 +1527,7 @@
       const plate = normalizePlate(plateFormatted);
       const pin = document.getElementById('regPin').value.trim();
       const phone = document.getElementById('regPhone').value.replace(/\D/g, '');
+      const coupon = (document.getElementById('regCoupon')?.value || '').trim().toUpperCase();
       const btn = document.getElementById('registerBtn');
 
       if (plate.length < 7) return showAuthError('Digite uma placa válida (ex: ABC-1D23).');
@@ -1368,7 +1548,7 @@
       ];
 
       try {
-        const res = await callCloud({ action: 'register', name, plate, phone, pin });
+        const res = await callCloud({ action: 'register', name, plate, phone, pin, coupon });
         if (!res.ok) {
           showAuthError(res.error || 'Erro ao cadastrar.');
           btn.disabled = false;
@@ -1377,7 +1557,15 @@
           return;
         }
 
-        currentDriver = { ...res.driver, pin, phone, pendingRegistration: false };
+        currentDriver = {
+          ...res.driver,
+          pin,
+          phone,
+          coupon,
+          adminConfirmedPayment: false,
+          influencerNotified: false,
+          pendingRegistration: false
+        };
         transactions = [];
         routePresets = defaultPresets;
 
@@ -1403,8 +1591,11 @@
           plate,
           phone,
           pin,
+          coupon,
           lastPaidAt: 0,
           activatedAt: 0,
+          adminConfirmedPayment: false,
+          influencerNotified: false,
           pendingRegistration: true
         };
         transactions = [];
@@ -1451,7 +1642,15 @@
           return;
         }
 
-        currentDriver = { ...res.driver, pin, pendingRegistration: false };
+        const localMap = getLocalDriversMap();
+        const existingLocal = localMap[plate] || {};
+        currentDriver = {
+          ...existingLocal,
+          ...res.driver,
+          coupon: res.driver.coupon || existingLocal.coupon || '',
+          pin,
+          pendingRegistration: false
+        };
         transactions = res.transactions || [];
         routePresets = res.presets || [];
         pendingQueue = [];
@@ -1490,7 +1689,7 @@
     }
 
     // =========================================================================
-    // PAINEL ADMINISTRATIVO
+    // PAINEL ADMINISTRATIVO (MOTORISTAS + INFLUENCIADORES + CONFIRMAÇÃO)
     // =========================================================================
     function openAdminPinModal() {
       const modal = document.getElementById('adminPinModal');
@@ -1517,7 +1716,9 @@
         document.getElementById('appScreen').classList.add('hidden');
         document.getElementById('adminScreen').classList.remove('hidden');
         document.getElementById('adminScreen').classList.add('flex');
+        switchAdminTab('drivers');
         loadAdminDrivers(false);
+        renderAdminInfluencersList();
         lucide.createIcons();
       } else {
         showToast('Senha mestra incorreta!', 'error');
@@ -1529,21 +1730,166 @@
       showAuthScreen();
     }
 
+    function switchAdminTab(tab) {
+      const driversSection = document.getElementById('adminDriversSection');
+      const influencersSection = document.getElementById('adminInfluencersSection');
+      const btnDrivers = document.getElementById('adminTabDriversBtn');
+      const btnInfluencers = document.getElementById('adminTabInfluencersBtn');
+
+      if (tab === 'drivers') {
+        driversSection.classList.remove('hidden');
+        influencersSection.classList.add('hidden');
+        btnDrivers.className = 'py-2.5 rounded-xl text-xs font-extrabold transition-all bg-white text-slate-900 shadow-sm border border-slate-200/60 flex items-center justify-center gap-1.5';
+        btnInfluencers.className = 'py-2.5 rounded-xl text-xs font-bold transition-all text-slate-500 hover:text-slate-900 flex items-center justify-center gap-1.5';
+        renderAdminDriversList();
+      } else {
+        driversSection.classList.add('hidden');
+        influencersSection.classList.remove('hidden');
+        btnInfluencers.className = 'py-2.5 rounded-xl text-xs font-extrabold transition-all bg-white text-slate-900 shadow-sm border border-slate-200/60 flex items-center justify-center gap-1.5';
+        btnDrivers.className = 'py-2.5 rounded-xl text-xs font-bold transition-all text-slate-500 hover:text-slate-900 flex items-center justify-center gap-1.5';
+        renderAdminInfluencersList();
+      }
+      lucide.createIcons();
+    }
+
+    async function handleSaveInfluencer(event) {
+      event.preventDefault();
+      const name = document.getElementById('infName').value.trim();
+      const coupon = document.getElementById('infCoupon').value.trim().toUpperCase();
+      const phone = document.getElementById('infPhone').value.replace(/\D/g, '');
+
+      if (!name || !coupon || phone.length < 10) {
+        showToast('Preencha nome, cupom e WhatsApp completo com DDD.', 'error');
+        return;
+      }
+
+      const existingIdx = influencersList.findIndex(i => String(i.coupon).toUpperCase() === coupon);
+      const influencerObj = {
+        id: existingIdx > -1 ? influencersList[existingIdx].id : 'inf_' + Date.now(),
+        name,
+        coupon,
+        phone,
+        createdAt: Date.now()
+      };
+
+      if (existingIdx > -1) {
+        influencersList[existingIdx] = influencerObj;
+      } else {
+        influencersList.unshift(influencerObj);
+      }
+
+      saveInfluencersLocal();
+      document.getElementById('influencerForm').reset();
+      renderAdminInfluencersList();
+      showToast(`Influenciador ${name} (${coupon}) salvo!`, 'success');
+
+      try {
+        await callCloud({
+          action: 'saveInfluencer',
+          pin: ADMIN_MASTER_PIN,
+          influencer: influencerObj
+        });
+      } catch (e) {
+        // Mantido no armazenamento local caso offline
+      }
+    }
+
+    function deleteInfluencer(id) {
+      influencersList = influencersList.filter(i => i.id !== id);
+      saveInfluencersLocal();
+      renderAdminInfluencersList();
+      showToast('Influenciador removido.', 'neutral');
+    }
+
+    function renderAdminInfluencersList() {
+      const container = document.getElementById('adminInfluencersList');
+      if (!container) return;
+
+      if (influencersList.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500">Nenhum influenciador cadastrado ainda.</div>`;
+        return;
+      }
+
+      container.innerHTML = influencersList.map(inf => {
+        const confirmedReferrals = adminDriversList.filter(d =>
+          String(d.coupon || '').toUpperCase() === String(inf.coupon).toUpperCase() &&
+          (d.adminConfirmedPayment || (d.lastPaidAt && (Date.now() - Number(d.lastPaidAt)) < THIRTY_DAYS_MS))
+        ).length;
+
+        const cleanPhone = String(inf.phone || '').replace(/\D/g, '');
+        const waLink = cleanPhone
+          ? `https://wa.me/55${cleanPhone}?text=${encodeURIComponent(`Olá ${inf.name}! Tudo certo com sua parceria no PayDriver (cupom ${inf.coupon})?`)}`
+          : '#';
+
+        return `
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 mb-1 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-lg bg-[#FFF3E8] border border-[#FF6B00]/40 text-[#C85200] text-xs font-black tracking-wider uppercase">
+                  ${escapeHTML(inf.coupon)}
+                </span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-extrabold">
+                  ${confirmedReferrals} ${confirmedReferrals === 1 ? 'indicação paga' : 'indicações pagas'}
+                </span>
+              </div>
+              <p class="text-sm font-black text-slate-900 truncate">${escapeHTML(inf.name)}</p>
+              <p class="text-[11px] text-slate-500 tabular-nums">WhatsApp: ${escapeHTML(inf.phone)}</p>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <a
+                href="${waLink}"
+                target="_blank"
+                class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold"
+                title="Chamar no WhatsApp"
+              >
+                <i data-lucide="message-circle" class="w-4 h-4 text-[#E05D00]"></i>
+              </a>
+              <button
+                type="button"
+                onclick="deleteInfluencer('${escapeHTML(inf.id)}')"
+                class="p-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600"
+                title="Excluir influenciador"
+              >
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
     async function loadAdminDrivers(manual = false) {
+      const localMap = getLocalDriversMap();
       try {
         const res = await callCloud({ action: 'adminList', pin: ADMIN_MASTER_PIN });
         if (res && res.ok && Array.isArray(res.drivers)) {
-          adminDriversList = res.drivers;
+          adminDriversList = res.drivers.map(cloudDriver => {
+            const localRec = localMap[cloudDriver.plate] || {};
+            return {
+              ...localRec,
+              ...cloudDriver,
+              coupon: cloudDriver.coupon || localRec.coupon || '',
+              adminConfirmedPayment: Boolean(cloudDriver.adminConfirmedPayment || localRec.adminConfirmedPayment),
+              influencerNotified: Boolean(cloudDriver.influencerNotified || localRec.influencerNotified)
+            };
+          });
+          if (Array.isArray(res.influencers) && res.influencers.length > 0) {
+            influencersList = res.influencers;
+            saveInfluencersLocal();
+          }
           if (manual) showToast('Lista atualizada da nuvem!', 'success');
         } else {
           throw new Error();
         }
       } catch (e) {
-        const localMap = getLocalDriversMap();
         adminDriversList = Object.values(localMap);
         if (manual) showToast('Exibindo cadastros locais do aparelho.', 'neutral');
       }
       renderAdminDriversList();
+      renderAdminInfluencersList();
     }
 
     function renderAdminDriversList() {
@@ -1569,7 +1915,8 @@
       const filtered = adminDriversList.filter(d =>
         String(d.name || '').toLowerCase().includes(search) ||
         String(d.plate || '').toLowerCase().includes(search) ||
-        String(d.phone || '').includes(search)
+        String(d.phone || '').includes(search) ||
+        String(d.coupon || '').toLowerCase().includes(search)
       );
 
       const container = document.getElementById('adminDriversList');
@@ -1589,6 +1936,24 @@
           badgeHTML = `<span class="px-2.5 py-0.5 rounded-full bg-[#FFF3E8] text-[#C85200] text-[10px] font-extrabold">ATIVO (${daysLeft}d)</span>`;
         }
 
+        const couponCode = String(d.coupon || '').trim().toUpperCase();
+        const linkedInf = couponCode ? influencersList.find(i => String(i.coupon).toUpperCase() === couponCode) : null;
+
+        let couponBannerHTML = '';
+        if (couponCode) {
+          const infLabel = linkedInf ? ` (${escapeHTML(linkedInf.name)})` : ' (Cupom não cadastrado)';
+          const statusNotif = d.influencerNotified
+            ? `<span class="text-emerald-700 font-extrabold">• Influenciador avisado ✓</span>`
+            : `<span class="text-amber-700 font-bold">• Aguardando confirmar pgto p/ avisar</span>`;
+
+          couponBannerHTML = `
+            <div class="mb-3 px-3 py-2 rounded-xl bg-[#FFF3E8] border border-[#FF6B00]/40 text-[11px] text-slate-800 flex items-center justify-between gap-2 flex-wrap">
+              <span>🎟️ Cupom: <strong>${escapeHTML(couponCode)}</strong>${infLabel}</span>
+              ${statusNotif}
+            </div>
+          `;
+        }
+
         const cleanPhone = String(d.phone || '').replace(/\D/g, '');
         const waLink = cleanPhone
           ? `https://wa.me/55${cleanPhone}?text=${encodeURIComponent(`Olá ${d.name}, sobre seu cadastro da placa ${d.plate} no PayDriver:`)}`
@@ -1601,14 +1966,15 @@
               ${badgeHTML}
             </div>
             <p class="text-xs font-bold text-slate-700">${escapeHTML(d.name)}</p>
-            <p class="text-[11px] text-slate-400 mb-3">Tel: ${escapeHTML(d.phone || 'Não informado')}</p>
+            <p class="text-[11px] text-slate-400 mb-2.5">Tel: ${escapeHTML(d.phone || 'Não informado')}</p>
+            ${couponBannerHTML}
             <div class="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onclick="adminUpdateDriver('${escapeHTML(d.plate)}', 'activate30')"
                 class="py-2 px-2 rounded-xl bg-[#FF6B00] hover:bg-[#E05D00] text-white text-[11px] font-black transition-all"
               >
-                Liberar 30d
+                Confirmar Pgto (30d)
               </button>
               <button
                 type="button"
@@ -1632,14 +1998,41 @@
       lucide.createIcons();
     }
 
+    function notifyInfluencerOnPaymentConfirmed(driverObj) {
+      if (!driverObj || !driverObj.coupon) return false;
+      const couponCode = String(driverObj.coupon).trim().toUpperCase();
+      const influencer = influencersList.find(i => String(i.coupon).toUpperCase() === couponCode);
+
+      if (!influencer || !influencer.phone) {
+        showToast(`Pagamento confirmado! Cupom "${couponCode}" sem WhatsApp cadastrado.`, 'neutral');
+        return false;
+      }
+
+      const cleanInfPhone = String(influencer.phone).replace(/\D/g, '');
+      const fullPhone = cleanInfPhone.startsWith('55') ? cleanInfPhone : `55${cleanInfPhone}`;
+
+      const msgInfluencer =
+        `Olá, *${influencer.name}*!\n\n` +
+        `Um novo usuário se cadastrou no *PayDriver* utilizando o seu cupom *${couponCode}* e o pagamento acaba de ser validado pela nossa equipe.\n\n` +
+        `🔹 *Indicado:* ${driverObj.name}\n` +
+        `🔹 *Cupom utilizado:* ${couponCode}\n\n` +
+        `Essa indicação já está contabilizada no seu saldo de parceiro. Valeu pela força! 🤝`;
+
+      const waUrl = `https://wa.me/${fullPhone}?text=${encodeURIComponent(msgInfluencer)}`;
+      window.open(waUrl, '_blank');
+      return true;
+    }
+
     async function adminUpdateDriver(plate, actionType) {
       const now = Date.now();
       const localMap = getLocalDriversMap();
+      let targetDriver = adminDriversList.find(d => d.plate === plate) || localMap[plate];
 
       if (localMap[plate]) {
         if (actionType === 'activate30') {
           localMap[plate].lastPaidAt = now;
           localMap[plate].blocked = false;
+          localMap[plate].adminConfirmedPayment = true;
         } else if (actionType === 'block') {
           localMap[plate].blocked = true;
         } else if (actionType === 'unblock') {
@@ -1653,13 +2046,30 @@
         if (actionType === 'activate30') {
           adminDriversList[idx].lastPaidAt = now;
           adminDriversList[idx].blocked = false;
+          adminDriversList[idx].adminConfirmedPayment = true;
+          targetDriver = adminDriversList[idx];
         } else if (actionType === 'block') {
           adminDriversList[idx].blocked = true;
         } else if (actionType === 'unblock') {
           adminDriversList[idx].blocked = false;
         }
-        renderAdminDriversList();
       }
+
+      // Dispara mensagem no WhatsApp do influenciador SOMENTE quando você confirmar o pagamento
+      if (actionType === 'activate30' && targetDriver && targetDriver.coupon) {
+        const opened = notifyInfluencerOnPaymentConfirmed(targetDriver);
+        if (opened) {
+          targetDriver.influencerNotified = true;
+          if (localMap[plate]) {
+            localMap[plate].influencerNotified = true;
+            localStorage.setItem(LOCAL_DRIVERS_KEY, JSON.stringify(localMap));
+          }
+          if (idx > -1) adminDriversList[idx].influencerNotified = true;
+        }
+      }
+
+      renderAdminDriversList();
+      renderAdminInfluencersList();
 
       try {
         await callCloud({
@@ -1668,7 +2078,7 @@
           plate,
           operation: actionType
         });
-        showToast('Status atualizado na nuvem!', 'success');
+        showToast('Pagamento confirmado e status atualizado!', 'success');
       } catch (e) {
         showToast('Atualizado localmente.', 'neutral');
       }
@@ -1697,10 +2107,15 @@
         ? 'Ativação PayDriver (R$ 19,90)'
         : 'Renovação Mensal PayDriver (R$ 9,90)';
 
+      const cupomLine = currentDriver.coupon
+        ? `🎟️ *Cupom Indicação:* ${currentDriver.coupon}\n`
+        : '';
+
       const msgWhatsApp =
         `Olá! Segue meu comprovante Pix do *PayDriver* 🚘✅\n\n` +
         `👤 *Motorista:* ${currentDriver.name}\n` +
         `🚘 *Placa:* ${currentDriver.plate}\n` +
+        cupomLine +
         `💳 *Plano:* ${tipoPagamento}\n\n` +
         `_(Anexando o comprovante abaixo)_`;
 
@@ -1715,7 +2130,8 @@
             name: currentDriver.name,
             plate: currentDriver.plate,
             phone: currentDriver.phone || '',
-            pin: currentDriver.pin || '0000'
+            pin: currentDriver.pin || '0000',
+            coupon: currentDriver.coupon || ''
           });
           currentDriver.pendingRegistration = false;
         }
@@ -1809,7 +2225,8 @@
             name: currentDriver.name,
             plate: currentDriver.plate,
             phone: currentDriver.phone || '',
-            pin: currentDriver.pin || '0000'
+            pin: currentDriver.pin || '0000',
+            coupon: currentDriver.coupon || ''
           });
           currentDriver.pendingRegistration = false;
           saveLocalDriverRecord(currentDriver);
